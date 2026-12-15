@@ -1,0 +1,36 @@
+# SHIFIS-Vox
+
+Build and open SHIFIS-Vox inside a VST3 host. This Windows x64 alpha is a single insert for spoken voice, from input trim to final loudness. The plugin processes audio locally and contains no network client, telemetry, or language model.
+
+## Build and load
+
+1. Install Visual Studio 2022 C++ Build Tools with the Windows SDK and CMake 3.24 or later.
+2. Run these commands from the repository root.
+
+   ```powershell
+   cmake -S . -B build -G "Visual Studio 17 2022" -A x64
+   cmake --build build --config Release --parallel
+   ctest --test-dir build -C Release --output-on-failure
+   ```
+
+3. Scan the complete bundle at `build/SHIFISVox_artefacts/Release/VST3/SHIFIS-Vox.vst3` from your host. For standard Windows scanning, copy the bundle folder into `C:\Program Files\Common Files\VST3`. Some machines require administrator access to that folder.
+4. Add SHIFIS-Vox to a mic or dialogue track and open its editor from the host's effect controls.
+
+CMake downloads a pinned JUCE archive during configuration. For disconnected builds, pass `-DFETCHCONTENT_SOURCE_DIR_JUCE=<path-to-extracted-JUCE>`. To build the DSP tests alone, configure with `-DSHIFIS_BUILD_PLUGIN=OFF`. Pass `--benchmark` to the test executable for a synthetic, host-free timing run.
+
+vMix and DaVinci Resolve support VST3 audio effects. OBS needs a release with its VST3 filter, introduced in 33.1.0-beta1. The installed OBS 32.2.1 uses its VST 2.x filter and cannot load this bundle. See the [host matrix](RESEARCH.md#host-targets) for sources and remaining checks.
+
+## Set up a voice
+
+1. Load **Close-mic studio** for a quiet room, or **Live broadcast** for gentle control of noise between phrases. **Clean starting point** leaves the sound mostly untouched. **Room tail cleanup** enables light noise and room-tail reduction.
+2. Speak at your loudest expected level. Adjust interface gain if the signal entering the plug-in clips. Adjust the plug-in's input trim until emphatic peaks approach the -6 dBFS meter marker. Factory profiles preserve the input trim.
+3. Select a stage to read its help and make corrections. Each stage has its own bypass. Tonal EQ supports ten points with bell and shelf shapes. Select a band to adjust it with the knobs or drag the numbered point.
+4. Save a stage or the whole chain to a local preset file. The host also stores plugin state with the project.
+
+## What the alpha does
+
+The signal runs through input trim, declick, deplosive, high-pass, dehum, denoise, room-tail reduction, expander, corrective EQ, de-esser, compressor, ten-band tonal EQ, output trim, sample-peak limiter, and loudness metering.
+
+The DSP adds zero samples of buffering. The host and interface still buffer audio. The limiter controls sample peaks and the meter reports dBFS peaks. The integrated LUFS reading uses approximate gating. Restoration uses conservative time-domain algorithms. Room-tail reduction works in gaps between phrases. Speech listening tests and standards test vectors will set the final defaults and determine how much restoration to enable in factory profiles.
+
+Project notes live in [Roadmap](ROADMAP.md), [Playbook](PLAYBOOK.md), [Handoff](HANDOFF.md), and [Research](RESEARCH.md). The private development build uses [JUCE](https://github.com/juce-framework/JUCE/blob/8.0.18-security/LICENSE.md). Distribution terms are an open release decision.

@@ -1,0 +1,6 @@
+/build*/
+/build-*.zip
+/.vs/
+/JUCE-*/
+*.shifisvox
+*.vst3
