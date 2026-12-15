@@ -1,5 +1,6 @@
 #include "Plugin.h"
 #include <array>
+#include <cmath>
 #include <iostream>
 #include <stdexcept>
 
@@ -8,6 +9,65 @@ namespace {
 void check(bool valid, const char* description)
 {
     if (!valid) throw std::runtime_error(description);
+}
+
+void renderSpeech(shifis::Plugin& plugin, int argc, char** argv)
+{
+    check(argc >= 5, "Usage: --render input.f32 output.f32 profile [parameter=value ...]");
+    const auto input = juce::File::getCurrentWorkingDirectory().getChildFile(argv[2]);
+    const auto output = juce::File::getCurrentWorkingDirectory().getChildFile(argv[3]);
+    check(input != output, "Input and output must be different files");
+    const std::string profileText(argv[4]);
+    size_t profileCharacters = 0;
+    const int profile = std::stoi(profileText, &profileCharacters);
+    check(profileCharacters == profileText.size() && profile >= 0 && profile <= 4,
+          "Profile must be 0 (dry) or 1 to 4");
+    if (profile == 0)
+        plugin.writeValue("bypass", 1);
+    else
+        plugin.applyFactory(profile);
+    for (int arg = 5; arg < argc; ++arg) {
+        const juce::String overrideValue(argv[arg]);
+        check(overrideValue.containsChar('='), "Parameter override must be parameter=value");
+        const auto id = overrideValue.upToFirstOccurrenceOf("=", false, false);
+        const auto number = overrideValue.fromFirstOccurrenceOf("=", false, false).toStdString();
+        size_t consumed = 0;
+        const auto value = std::stof(number, &consumed);
+        auto* parameter = plugin.parameters.getParameter(id);
+        check(parameter && consumed == number.size() && std::isfinite(value), "Invalid override");
+        const auto range = parameter->getNormalisableRange();
+        check(value >= range.start && value <= range.end && plugin.writeValue(id, value), "Override out of range");
+    }
+
+    auto source = input.createInputStream();
+    auto sink = output.createOutputStream();
+    check(source && source->getTotalLength() > 0 && source->getTotalLength() % sizeof(float) == 0,
+          "Expected mono 48 kHz little-endian float input");
+    check(sink && sink->setPosition(0) && sink->truncate().wasOk(), "Open render output");
+    juce::AudioProcessor::BusesLayout mono;
+    mono.inputBuses.add(juce::AudioChannelSet::mono());
+    mono.outputBuses.add(juce::AudioChannelSet::mono());
+    check(plugin.setBusesLayout(mono), "Configure mono rendering");
+
+    constexpr int blockSize = 128;
+    plugin.prepareToPlay(48000.0, blockSize);
+    juce::AudioBuffer<float> buffer(1, blockSize);
+    juce::MidiBuffer midi;
+    std::array<float, 4> maxReduction{};
+    while (!source->isExhausted()) {
+        const auto bytes = source->read(buffer.getWritePointer(0), blockSize * sizeof(float));
+        check(bytes > 0 && bytes % sizeof(float) == 0, "Read aligned float block");
+        juce::AudioBuffer<float> block(buffer.getArrayOfWritePointers(), 1, static_cast<int>(bytes / sizeof(float)));
+        plugin.processBlock(block, midi);
+        const std::array levels{plugin.expansion.load(), plugin.deessing.load(), plugin.compression.load(), plugin.limiting.load()};
+        for (size_t stage = 0; stage < levels.size(); ++stage)
+            maxReduction[stage] = std::max(maxReduction[stage], levels[stage]);
+        check(sink->write(buffer.getReadPointer(0), static_cast<size_t>(bytes)), "Write rendered audio");
+    }
+    std::cout << "Max reduction dB (expand, de-ess, compress, limit):";
+    for (const auto level : maxReduction)
+        std::cout << ' ' << level;
+    std::cout << '\n';
 }
 
 template<class Object>
@@ -34,6 +94,14 @@ void stateChecks(shifis::Plugin& plugin)
     plugin.writeValue("inputDb", -5);
     plugin.applyFactory(2);
     check(plugin.value("inputDb") == -5 && plugin.value("compOn") == 1, "Factory preserves input calibration");
+    check(plugin.value("highHz") == 65 && plugin.value("correctOn") == 0, "Studio preserves low body");
+    check(plugin.value("essRange") == 2.5f, "Studio limits de-essing");
+    plugin.applyFactory(3);
+    check(plugin.value("expandRange") == 6 && plugin.value("expandThreshold") == -48, "Live uses gentle expansion");
+    plugin.applyFactory(4);
+    check(plugin.value("noise") == 32 && plugin.value("noiseOn") == 1, "Room profile enables steady-noise cleanup");
+    check(plugin.value("roomOn") == 0 && plugin.value("compOn") == 0, "Room profile leaves de-reverb and compression bypassed");
+    plugin.applyFactory(2);
 
     juce::MemoryBlock state;
     plugin.getStateInformation(state);
@@ -142,6 +210,10 @@ int main(int argc, char** argv)
     try {
         const juce::ScopedJuceInitialiser_GUI gui;
         shifis::Plugin plugin;
+        if (argc > 1 && juce::String(argv[1]) == "--render") {
+            renderSpeech(plugin, argc, argv);
+            return 0;
+        }
         const auto folder = argc > 1 ? juce::File::getCurrentWorkingDirectory().getChildFile(argv[1]) : juce::File();
         stateChecks(plugin);
         editorChecks(plugin, argc > 1 ? &folder : nullptr);

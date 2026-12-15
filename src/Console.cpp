@@ -271,7 +271,7 @@ public:
         factory.addItem("Clean starting point", 1);
         factory.addItem("Close-mic studio", 2);
         factory.addItem("Live broadcast", 3);
-        factory.addItem("Room tail cleanup", 4);
+        factory.addItem("Room noise cleanup", 4);
         factory.onChange = [this] {
             if (factory.getSelectedId() > 0) {
                 const auto name = factory.getText();

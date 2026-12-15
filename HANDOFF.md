@@ -23,8 +23,14 @@
 - Input and tonal EQ screenshots at the 745 × 540 minimum fit their controls and status line. Calculated default text contrast was at least 7.89:1 for the main labels and button text. The base rotary edge on its cap measured 3.53:1. Screen-reader behavior depends on the host and remains open.
 - The Release DSP benchmark processed 20 seconds of synthetic stereo at 48 kHz with 128-frame blocks in about 36 ms with defaults and 246 ms with every stage and all ten EQ bands active. These timings exclude the host, editor, and device driver.
 
+## 0.1.1 milestone
+
+- The [validation report](VALIDATION.md) records ten real-speech fixtures, the level-matching method, measured preset changes, and the portable OBS test. The installed OBS 32.2.1 is older than the build used for this test.
+- The local plugin archive is `build-release/SHIFIS-Vox-0.1.1-Windows-x64.zip`. The randomized WAV pack is `build-speech/SHIFIS-Vox-blind-AB.zip`. The separate scoring key is `build-speech/blind-ab-key.json`.
+- Use `tests/match_speech.py` and the Release `shifis_plugin_tests` executable to render new speech clips or compare parameter variants.
+
 ## Open verification
 
-Check installed vMix 29 and Resolve 21.2 first. Use a build of OBS with native VST3 for the OBS test. The installed OBS version is 32.2.1. Exercise mono and stereo, offline rendering, preset and session recall, keyboard navigation, and scaling. Schedule the first level-matched speech pass with clean, noisy, and reverberant recordings.
+Run blind human listening and record the responses before revising the profiles again. Verify vMix 29 and Resolve 21.2 separately, including mono and stereo layout, editor scaling, automation, and saved-state recall. Measure actual OBS monitoring and A/V sync with a shared timestamped source.
 
-The core's de-reverb reduces late tails between phrases. Its effectiveness on speech in different rooms still needs listening tests. Sample limiting and integrated loudness estimation have their current scope marked in the README. Leave release licensing and signing open until the owner makes the distribution decision.
+The core's de-reverb reduces late tails between phrases. Its effectiveness in different rooms still needs listening tests. Sample limiting and integrated loudness estimation have their current scope marked in the README. Leave release licensing and signing open until the owner makes the distribution decision.

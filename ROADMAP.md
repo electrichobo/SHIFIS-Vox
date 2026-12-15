@@ -6,13 +6,14 @@
 - [x] Build a mono and linked-stereo chain with all requested stages and a native control-room editor.
 - [x] Add stage presets, full presets, factory profiles, and DAW state recall to the code.
 - [x] Add repeatable DSP checks and a timing probe.
-- [ ] Verify scanning, editor behavior, recall, and rendering on each target host.
+- [x] Verify native OBS scan, editor, stereo recording, and cross-version scene recall. [Results](VALIDATION.md#obs-studio-3310-beta1)
+- [ ] Verify live mic and mono in OBS. Check scanning, editor behavior, recall, and rendering in vMix and Resolve.
 
 ## 2. Tune the voice
 
-1. Build a permissioned speech set with low and high voices, quiet speech, sibilance, laptop and close mics, and clean and noisy rooms.
-2. Compare loudness-matched dry and wet takes. Rank intelligibility, low-end weight, consonant damage, and audible pumping.
-3. Tune clean, live, and room presets. Compare pre/post placement for deplosive and de-essing when the same recordings reveal a repeatable difference.
+1. Extend the ten existing fixtures to include conversational speech and field recordings with laptop mics and untreated rooms.
+2. Run the prepared blind playback comparisons with human listeners. Score intelligibility, low-end weight, consonant damage, and pumping.
+3. Revisit the measured 0.1.1 preset choices with listening results. Compare stage placement when the same recordings reveal a repeatable issue.
 4. Run multiple instances with the editor open and closed. Record callback times and round-trip monitoring latency at 44.1, 48, and 96 kHz.
 
 ## 3. Prepare a release

@@ -10,7 +10,7 @@ Start with a Windows x64 VST3 audio effect and a native editor opened by the hos
 | vMix | vMix 30 documents 64-bit VST3 plug-ins on inputs and buses. List inputs route through an audio bus to use plug-ins. [vMix Audio Plugins](https://docs.vmix.com/help30/AudioPlugins.html) | Insert it on a mic input, open Show Editor, and reopen a saved production. Check whether built-in processing is also active. |
 | DaVinci Resolve | Fairlight loads third-party VST plug-ins. The 21.1 manual shows VST3 search paths under Audio Plugins preferences. [Fairlight overview](https://www.blackmagicdesign.com/products/davinciresolve/fairlight), [Resolve 21.1 manual, p. 104](https://documents.blackmagicdesign.com/UserManuals/DaVinciResolveReferenceManual.pdf?_v=1783666810000#page=104) | Confirm scan, mono and stereo track insert, automation, project recall, and offline export. |
 
-The table describes host support for the format. Record the binary, host version, operating system, and results before claiming SHIFIS-Vox compatibility. The current Steinberg SDK uses the MIT license. UI frameworks and other bundled dependencies have their own terms. [Steinberg VST3 SDK](https://github.com/steinbergmedia/vst3sdk#license--usage-guidelines)
+The table describes host support for the format. The [validation report](VALIDATION.md) records the portable Windows x64 OBS test, which used a Media Source and stereo recording. Live microphone and lip-sync tests remain open. The current Steinberg SDK uses the MIT license. UI frameworks and other bundled dependencies have their own terms. [Steinberg VST3 SDK](https://github.com/steinbergmedia/vst3sdk#license--usage-guidelines)
 
 ## Signal chain to test
 

@@ -7,6 +7,8 @@
 3. For decisions involving host ABI, sound, privacy, release licensing, or delayed audio, ask **What would make this wrong?** Record the failure case and the evidence needed in [Research](RESEARCH.md).
 4. Keep work moving on reversible choices. Bring the owner publication terms and product choices where an assumption would materially change the outcome.
 
+Use [Validation](VALIDATION.md) for repeatable audio measurements and host results. Record whether a result came from measurement, operator listening, or inspection. Keep source recordings, captures, and probe tools in ignored build directories.
+
 ## Development team
 
 | Role | Owns or reviews |

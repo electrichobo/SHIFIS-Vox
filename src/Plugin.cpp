@@ -279,24 +279,28 @@ void Plugin::applyFactory(int profile)
     if (profile == 1)
         return;
 
-    writeValue("compOn", 1);
-    writeValue("compRatio", profile == 3 ? 2.7f : 2.0f);
-    writeValue("outputDb", profile == 3 ? 2.0f : 1.0f);
     if (profile == 2) {
-        writeValue("correctOn", 1);
-        writeValue("correctDb", -1.5f);
+        writeValue("highHz", 65);
+        writeValue("compOn", 1);
+        writeValue("compThreshold", -19);
+        writeValue("outputDb", 1);
+        writeValue("essOn", 1);
+        writeValue("essRange", 2.5f);
+    } else if (profile == 3) {
+        writeValue("highHz", 80);
+        writeValue("compOn", 1);
+        writeValue("compRatio", 2.3f);
+        writeValue("outputDb", 2);
+        writeValue("expandOn", 1);
+        writeValue("expandThreshold", -48);
+        writeValue("expandRatio", 1.8f);
+        writeValue("expandRange", 6);
         writeValue("essOn", 1);
         writeValue("essRange", 3);
-    } else if (profile == 3) {
-        writeValue("expandOn", 1);
-        writeValue("expandRange", 8);
-        writeValue("essOn", 1);
     } else {
-        writeValue("highHz", 90);
+        writeValue("highHz", 80);
         writeValue("noiseOn", 1);
-        writeValue("noise", 17);
-        writeValue("roomOn", 1);
-        writeValue("room", 15);
+        writeValue("noise", 32);
     }
 }
 

@@ -4,3 +4,4 @@
 /JUCE-*/
 *.shifisvox
 *.vst3
+__pycache__/
