@@ -31,6 +31,8 @@ OBS Studio 33.1.0-beta1 passed scan, editor, stereo Media Source recording, and 
 
 The signal runs through input trim, declick, deplosive, high-pass, dehum, denoise, room-tail reduction, expander, corrective EQ, de-esser, compressor, ten-band tonal EQ, output trim, sample-peak limiter, and loudness metering.
 
+Sample validation now includes ten established speech fixtures and two provisional natural-conversation excerpts. The latter are licensed and hash-verified, with level-matched renders ready for content review and later listening. [Validation status](VALIDATION.md#provisional-conversation-samples)
+
 The expander has attack and release controls, the dehum stage can notch one to three harmonics, and the limiter has a release control. The gain check only reads incoming peaks while it runs. It never stores audio or changes trim until you select **Apply trim**. Speaking pitch does not determine corrective EQ, de-essing, or compression, so the register starts leave those stages bypassed.
 
 The DSP adds zero samples of buffering. The host and interface still buffer audio. The limiter controls sample peaks and the meter reports dBFS peaks. The integrated LUFS reading uses approximate gating. Restoration uses conservative time-domain algorithms. Room-tail reduction works in gaps between phrases. The 0.1.1 factory changes came from [measurements on real speech](VALIDATION.md). Bulk human listening begins after the feature and host checks in the [roadmap](ROADMAP.md).
