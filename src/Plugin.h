@@ -50,15 +50,23 @@ public:
     void applyFactory(int profile);
     float value(const juce::String& id) const noexcept;
     bool writeValue(const juce::String&, float);
+    void startGainCheck() noexcept;
+    float suggestedInputDb() const noexcept;
     juce::AudioProcessorValueTreeState parameters;
     std::atomic<float> rawPeak{0}, inputPeak{0}, outputPeak{0}, momentary{-100}, shortTerm{-100}, integrated{-100};
     std::atomic<float> expansion{0}, deessing{0}, compression{0}, limiting{0};
     std::atomic<double> displayRate{48000};
     std::atomic<bool> resetMeter{false};
+    std::atomic<int> gainCheckState{0}; // 0 idle, 1 waiting, 2 measuring, 3 complete
+    std::atomic<float> gainCheckPeak{0};
 
 private:
     VoiceChain chain;
     std::vector<std::atomic<float>*> values;
+    std::atomic<bool> gainCheckRequest{false};
+    int gainCheckRemaining = 0;
+    float gainCheckMaximum = 0;
+    double processingRate = 48000.0;
     void render(juce::AudioBuffer<float>&, bool forceBypass);
 };
 

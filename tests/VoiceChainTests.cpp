@@ -144,6 +144,14 @@ void filters()
     auto hum = sine(120.0f, 0.25f, 2 * rate);
     render(chain, hum);
     check(rms(hum, rate) < 0.02f, "60 Hz dehum attenuates its second harmonic");
+    settings.humHarmonics = 1;
+    chain.setSettings(settings);
+    chain.reset();
+    auto fundamentalOnly = sine(120.0f, 0.25f, 2 * rate);
+    const auto drySecond = rms(fundamentalOnly, rate);
+    render(chain, fundamentalOnly);
+    check(rms(fundamentalOnly, rate) > 0.95f * drySecond,
+          "Fundamental-only dehum preserves the second harmonic");
 
     settings.tonalEnabled = true;
     settings.tonalBands[9] = {true, 1000.0f, -4.0f, 1.0f};

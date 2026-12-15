@@ -30,12 +30,15 @@ public:
         float highPassHz = 75.0f;
         bool dehumEnabled = false;
         float humHz = 60.0f;
+        int humHarmonics = 3;
         Restoration::Settings restoration;
 
         bool expanderEnabled = false;
         float expanderThresholdDb = -45.0f;
         float expanderRatio = 2.0f;
         float expanderRangeDb = 12.0f;
+        float expanderAttackMs = 2.0f;
+        float expanderReleaseMs = 120.0f;
 
         bool correctiveEnabled = false;
         float correctiveHz = 250.0f;
@@ -59,6 +62,7 @@ public:
         float outputDb = 0.0f;
         bool limiterEnabled = true;
         float ceilingDb = -1.5f;
+        float limiterReleaseMs = 75.0f;
         bool meterEnabled = true;
         bool bypass = false;
     };

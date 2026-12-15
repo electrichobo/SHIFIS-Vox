@@ -11,7 +11,7 @@ const juce::Colour ink{0xfff3ebd9}, muted{0xffc8c0ad}, panel{0xff252c29}, recess
 
 struct StageText { const char* name; const char* help; };
 constexpr std::array<StageText, static_cast<size_t>(Stage::count)> stages{{
-    {"Input", "Speak at your loudest expected level. Set trim so the peak sits near -6 dBFS."},
+    {"Input", "Run a five-second gain check while speaking loudly. Apply its trim suggestion if valid."},
     {"Declick", "Softens isolated ticks. Use a light touch to preserve speech consonants."},
     {"Deplosive", "Softens short bursts of low-frequency air from P and B sounds."},
     {"High-pass", "Rolls off low rumble. Lower the cutoff if the voice loses body."},
@@ -292,6 +292,22 @@ public:
             plugin.resetMeter.store(true, std::memory_order_relaxed);
             status.setText("Loudness reset requested.", juce::dontSendNotification);
         });
+        setupButton(checkGain, "Check gain", [this] {
+            plugin.startGainCheck();
+            applyGain.setEnabled(false);
+            gainReading.setText("Waiting for audio...", juce::dontSendNotification);
+        });
+        setupButton(applyGain, "Apply trim", [this] {
+            const auto suggestion = plugin.suggestedInputDb();
+            if (!std::isfinite(suggestion)) return;
+            plugin.writeValue("inputOn", 1.0f);
+            plugin.writeValue("inputDb", std::round(suggestion * 10.0f) / 10.0f);
+            status.setText("Input trim set from five seconds of peak audio.", juce::dontSendNotification);
+        });
+        applyGain.setEnabled(false);
+        addAndMakeVisible(gainReading);
+        gainReading.setColour(juce::Label::textColourId, muted);
+        gainReading.setText("Run gain check with your loudest speech.", juce::dontSendNotification);
         setupButton(stageSwitch, "Active", {});
         stageSwitch.setClickingTogglesState(true);
         stageSwitch.onStateChange = [this] {
@@ -360,6 +376,8 @@ public:
         for (size_t index = 0; index < knobs.size(); ++index)
             knobs[index].setExplicitFocusOrder(firstKnob + static_cast<int>(index));
         resetReading.setExplicitFocusOrder(firstKnob + static_cast<int>(knobs.size()));
+        checkGain.setExplicitFocusOrder(firstKnob + static_cast<int>(knobs.size()) + 1);
+        applyGain.setExplicitFocusOrder(firstKnob + static_cast<int>(knobs.size()) + 2);
         startTimerHz(18);
     }
 
@@ -405,8 +423,8 @@ public:
             const auto raw = juce::Decibels::gainToDecibels(plugin.rawPeak.load(), -90.0f);
             const auto reading = raw <= -89.0f ? juce::String("No signal")
                 : juce::String(raw, 1) + " dBFS" + (raw >= 0 ? "  CLIP" : "");
-            g.drawText("Before trim  " + reading, 40, getHeight() - 117,
-                       getWidth() - 80, 28, juce::Justification::centredLeft);
+            g.drawText("Before trim  " + reading, 40, 466,
+                       getWidth() - 80, 24, juce::Justification::centredLeft);
         }
 
         const auto reduction = [this, selected]() -> std::optional<float> {
@@ -448,6 +466,9 @@ public:
         saveStage.setBounds(width - 249, 139, 110, 37);
         status.setBounds(20, getHeight() - 46, width - 40, 30);
         resetReading.setBounds(40, 398, 140, 38);
+        checkGain.setBounds(40, 427, 135, 38);
+        applyGain.setBounds(185, 427, 135, 38);
+        gainReading.setBounds(335, 427, width - 375, 38);
         const bool tonal = stage.getSelectedItemIndex() == static_cast<int>(Stage::tonal);
         help.setBounds(36, tonal ? 189 : 239, width - 72, 30);
 
@@ -479,13 +500,13 @@ private:
     Plugin& plugin;
     ConsoleLook appearance;
     juce::ComboBox stage, factory, bands, shape;
-    juce::TextButton bypass, saveChain, loadChain, saveStage, loadStage, stageSwitch, bandSwitch, resetReading;
-    juce::Label help, status;
+    juce::TextButton bypass, saveChain, loadChain, saveStage, loadStage, stageSwitch, bandSwitch, resetReading, checkGain, applyGain;
+    juce::Label help, status, gainReading;
     std::array<juce::Label, 5> meterValues;
     Equalizer equalizer;
-    std::array<juce::Slider, 4> knobs;
-    std::array<juce::Label, 4> knobNames;
-    std::array<std::unique_ptr<SliderLink>, 4> knobLinks;
+    std::array<juce::Slider, 5> knobs;
+    std::array<juce::Label, 5> knobNames;
+    std::array<std::unique_ptr<SliderLink>, 5> knobLinks;
     std::unique_ptr<ButtonLink> bypassLink, switchLink, bandLink;
     std::unique_ptr<ChoiceLink> shapeLink;
     std::unique_ptr<juce::FileChooser> chooser;
@@ -525,6 +546,9 @@ private:
         shape.setVisible(tonal);
         bandSwitch.setVisible(tonal);
         resetReading.setVisible(selected == Stage::meter);
+        checkGain.setVisible(selected == Stage::input);
+        applyGain.setVisible(selected == Stage::input);
+        gainReading.setVisible(selected == Stage::input);
         for (size_t index = 2; index < meterValues.size(); ++index)
             meterValues[index].setVisible(selected == Stage::meter);
         size_t dial = 0;
@@ -597,6 +621,18 @@ private:
 
     void timerCallback() override
     {
+        if (stage.getSelectedItemIndex() == static_cast<int>(Stage::input)) {
+            const auto check = plugin.gainCheckState.load(std::memory_order_acquire);
+            const auto suggestion = plugin.suggestedInputDb();
+            applyGain.setEnabled(std::isfinite(suggestion));
+            const auto message = check == 1 ? juce::String("Waiting for audio...")
+                : check == 2 ? juce::String("Measuring for five seconds...")
+                : check == 3 && std::isfinite(suggestion) ? juce::String("Suggested trim ") + juce::String(suggestion, 1) + " dB"
+                : check == 3 && plugin.gainCheckPeak.load() >= 1.0f ? juce::String("Input clips. Lower interface gain.")
+                : check == 3 ? juce::String("Signal too low. Raise interface gain.")
+                : juce::String("Run gain check with loudest speech.");
+            gainReading.setText(message, juce::dontSendNotification);
+        }
         inDisplay = std::max(inDisplay * 0.88f, plugin.inputPeak.load());
         outDisplay = std::max(outDisplay * 0.88f, plugin.outputPeak.load());
         const bool meterOn = plugin.value("meterOn") > 0.5f;

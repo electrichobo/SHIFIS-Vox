@@ -1,5 +1,13 @@
 # Speech tuning and OBS validation
 
+## 0.1.2 feature gate
+
+The 0.1.2 Release build and both CTest suites passed on Windows x64. Tests cover the five-second gain check at 48 kHz, its -6 dBFS suggestion, strict preset completeness, version-one stage migration, the dehum harmonic control, and visible input controls at the 745 × 540 editor minimum. Tracktion pluginval 1.0.4 passed the final VST3 at strictness 8. The binary SHA-256 is `22068ee36a2856251b956e4ad94966de73dd3bd6239433b4c7b1eba6c161b6c3`.
+
+No A/B playback or human preference scoring ran during this feature gate. The earlier editor and cross-version recall result below belongs to 0.1.1. Live mic and mono checks, a 0.1.2 editor interaction pass, and vMix and Resolve checks remain open.
+
+The final 0.1.2 bundle was copied into the isolated OBS Studio 33.1.0-beta1 portable profile. Its log reports successful VST3 initialization, an available editor, and a stereo recording with separate dry and filtered AAC tracks at 48 kHz. Both tracks decoded for 22 seconds. Five aligned two-second windows had filtered RMS 12.71 to 12.87 dB below the dry track, consistent with the scene's recalled -12.6 dB trim. This is a host rendering check, not a listening preference or plugin latency measurement. The OBS process used a hidden test window, so editor controls were not inspected in this run.
+
 ## Test material
 
 The corpus contains ten 48 kHz mono fixtures. Six are clean readings from six speakers. Four apply measured room response, recorded babble, generated fan and mains hum, or synthetic click and plosive probes to real speech. The impaired mixes are controlled tests and use separately recorded or generated impairments.

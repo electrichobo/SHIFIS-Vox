@@ -123,6 +123,45 @@ void stateChecks(shifis::Plugin& plugin)
     check(plugin.value("inputDb") == 0, "Failed preset leaves trim intact");
     check(plugin.restorePreset(data.getData(), data.getSize(), stage), "Stage preset loads");
     check(plugin.value("inputDb") == -5 && plugin.value("compOn") == 0, "Stage preset affects its own parameters");
+
+    auto full = plugin.preset(-1);
+    check(!plugin.restorePreset(full.getData(), full.getSize() - 8, -1), "Reject missing complete preset record");
+    check(plugin.value("inputDb") == -5, "Incomplete preset is atomic");
+    juce::MemoryOutputStream legacy;
+    legacy.writeInt(0x58564653);
+    legacy.writeInt(1);
+    legacy.writeInt(static_cast<int>(shifis::Stage::expander));
+    for (size_t index = 0; index < shifis::controls().size(); ++index) {
+        const auto& descriptor = shifis::controls()[index];
+        if (descriptor.id == "humHarmonics") break;
+        if (descriptor.stage != shifis::Stage::expander) continue;
+        legacy.writeInt(static_cast<int>(index));
+        legacy.writeFloat(plugin.value(descriptor.id));
+    }
+    plugin.writeValue("expandAttack", 42.0f);
+    check(plugin.restorePreset(legacy.getData(), legacy.getDataSize(), static_cast<int>(shifis::Stage::expander)),
+          "Restore version-one stage preset");
+    check(plugin.value("expandAttack") == 2.0f, "Legacy preset initializes new controls");
+}
+
+void gainCheck(shifis::Plugin& plugin)
+{
+    juce::AudioProcessor::BusesLayout mono;
+    mono.inputBuses.add(juce::AudioChannelSet::mono());
+    mono.outputBuses.add(juce::AudioChannelSet::mono());
+    check(plugin.setBusesLayout(mono), "Mono gain-check layout");
+    plugin.prepareToPlay(48000.0, 128);
+    plugin.startGainCheck();
+    juce::AudioBuffer<float> buffer(1, 128);
+    juce::MidiBuffer midi;
+    for (int block = 0; block < 1875; ++block) {
+        buffer.clear();
+        buffer.setSample(0, 0, 0.25f);
+        plugin.processBlock(buffer, midi);
+    }
+    check(plugin.gainCheckState.load() == 3, "Five-second gain check completes");
+    check(std::abs(plugin.suggestedInputDb() - 6.04f) < 0.1f, "Gain check targets minus six dBFS");
+    check(plugin.value("inputDb") == -5, "Gain check leaves input trim unchanged");
 }
 
 void editorChecks(shifis::Plugin& plugin, const juce::File* snapshots)
@@ -200,6 +239,8 @@ void editorChecks(shifis::Plugin& plugin, const juce::File* snapshots)
         check(control<juce::TextButton>(*editor, title).onClick != nullptr, "Preset action has a handler");
 
     stages.setSelectedId(1, juce::sendNotificationSync);
+    check(control<juce::TextButton>(*editor, "Check gain").isVisible(), "Gain check on input stage");
+    check(control<juce::TextButton>(*editor, "Apply trim").isVisible(), "Gain suggestion action on input stage");
     if (snapshots) saveImage(*editor, *snapshots, "input.png");
 }
 
@@ -217,6 +258,7 @@ int main(int argc, char** argv)
         const auto folder = argc > 1 ? juce::File::getCurrentWorkingDirectory().getChildFile(argv[1]) : juce::File();
         stateChecks(plugin);
         editorChecks(plugin, argc > 1 ? &folder : nullptr);
+        gainCheck(plugin);
         std::cout << "Plugin state and editor checks passed.\n";
         return 0;
     } catch (const std::exception& error) {

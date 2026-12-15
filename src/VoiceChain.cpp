@@ -218,11 +218,11 @@ void VoiceChain::prepare(double rate) noexcept
 {
     sampleRate = std::isfinite(rate) && rate >= 8000.0 && rate <= 768000.0 ? rate : 48000.0;
     rampStep = static_cast<float>(200.0 / sampleRate);
-    expandAttack = timeCoefficient(sampleRate, 2.0f);
-    expandRelease = timeCoefficient(sampleRate, 120.0f);
+    expandAttack = timeCoefficient(sampleRate, settings.expanderAttackMs);
+    expandRelease = timeCoefficient(sampleRate, settings.expanderReleaseMs);
     deessAttack = timeCoefficient(sampleRate, 0.4f);
     deessRelease = timeCoefficient(sampleRate, 45.0f);
-    limiterRelease = timeCoefficient(sampleRate, 75.0f);
+    limiterRelease = timeCoefficient(sampleRate, settings.limiterReleaseMs);
     restoration.prepare(sampleRate);
     loudness.prepare(sampleRate);
     refreshFilters(settings, true);
@@ -259,10 +259,10 @@ void VoiceChain::resetProcessors() noexcept
     clear(highPass.filter);
     clear(corrective.filter);
     clear(deesserHighPass);
-    for (auto& filter : hum)
+    for (std::size_t i = 0; i < hum.size(); ++i)
     {
-        clear(filter.filter);
-        filter.mix = static_cast<float>(settings.dehumEnabled);
+        clear(hum[i].filter);
+        hum[i].mix = static_cast<float>(settings.dehumEnabled && static_cast<int>(i) < settings.humHarmonics);
     }
     for (std::size_t band = 0; band < tone.size(); ++band)
     {
@@ -307,6 +307,12 @@ void VoiceChain::refreshFilters(const Settings& previous, bool all) noexcept
         compressAttack = timeCoefficient(sampleRate, safeControl(settings.compressorAttackMs, 0.1f, 100.0f, 12.0f));
     if (all || settings.compressorReleaseMs != previous.compressorReleaseMs)
         compressRelease = timeCoefficient(sampleRate, safeControl(settings.compressorReleaseMs, 10.0f, 2000.0f, 130.0f));
+    if (all || settings.expanderAttackMs != previous.expanderAttackMs)
+        expandAttack = timeCoefficient(sampleRate, safeControl(settings.expanderAttackMs, 0.1f, 50.0f, 2.0f));
+    if (all || settings.expanderReleaseMs != previous.expanderReleaseMs)
+        expandRelease = timeCoefficient(sampleRate, safeControl(settings.expanderReleaseMs, 10.0f, 1000.0f, 120.0f));
+    if (all || settings.limiterReleaseMs != previous.limiterReleaseMs)
+        limiterRelease = timeCoefficient(sampleRate, safeControl(settings.limiterReleaseMs, 10.0f, 1000.0f, 75.0f));
     for (std::size_t band = 0; band < tone.size(); ++band)
         if (all || !sameBand(settings.tonalBands[band], previous.tonalBands[band]))
             tone[band].filter.setTarget(bandCoefficients(sampleRate, settings.tonalBands[band]), frames);
@@ -459,8 +465,8 @@ void VoiceChain::renderWet(float* const* samples, int channels, int frames) noex
     restoration.processDeclick(samples, channels, frames);
     restoration.processDeplosive(samples, channels, frames);
     highPass.process(samples, channels, frames, settings.highPassEnabled, rampStep);
-    for (auto& filter : hum)
-        filter.process(samples, channels, frames, settings.dehumEnabled, rampStep);
+    for (std::size_t i = 0; i < hum.size(); ++i)
+        hum[i].process(samples, channels, frames, settings.dehumEnabled && static_cast<int>(i) < settings.humHarmonics, rampStep);
     restoration.processAmbience(samples, channels, frames);
     processExpander(samples, channels, frames);
     corrective.process(samples, channels, frames, settings.correctiveEnabled && settings.correctiveDb != 0.0f, rampStep);

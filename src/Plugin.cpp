@@ -67,6 +67,10 @@ const std::vector<Control>& controls()
         toggle(Stage::limiter, "limitOn", "Limiter", true);
         dial(Stage::limiter, "ceiling", "Sample ceiling", "dBFS", -12, 0, -1.5f, 0.1f);
         toggle(Stage::meter, "meterOn", "Loudness meter", true);
+        dial(Stage::hum, "humHarmonics", "Harmonics", "", 1, 3, 3, 1);
+        dial(Stage::expander, "expandAttack", "Attack", "ms", 0.1f, 50, 2, 0.1f, 5);
+        dial(Stage::expander, "expandRelease", "Release", "ms", 10, 1000, 120, 1, 150);
+        dial(Stage::limiter, "limitRelease", "Release", "ms", 10, 1000, 75, 1, 100);
         return result;
     }();
     return list;
@@ -112,6 +116,7 @@ bool Plugin::isBusesLayoutSupported(const BusesLayout& buses) const
 void Plugin::prepareToPlay(double rate, int)
 {
     chain.prepare(rate);
+    processingRate = std::isfinite(rate) && rate >= 8000.0 ? rate : 48000.0;
     displayRate.store(rate, std::memory_order_relaxed);
     setLatencySamples(0);
 }
@@ -174,6 +179,30 @@ void Plugin::render(juce::AudioBuffer<float>& buffer, bool forceBypass)
     s.limiterEnabled = enabled();
     s.ceilingDb = next();
     s.meterEnabled = enabled();
+    s.humHarmonics = static_cast<int>(next());
+    s.expanderAttackMs = next();
+    s.expanderReleaseMs = next();
+    s.limiterReleaseMs = next();
+
+    if (gainCheckRequest.exchange(false, std::memory_order_acq_rel)) {
+        gainCheckMaximum = 0;
+        gainCheckRemaining = static_cast<int>(processingRate * 5.0);
+        gainCheckState.store(2, std::memory_order_release);
+    }
+    if (gainCheckRemaining > 0) {
+        const auto count = std::min(gainCheckRemaining, buffer.getNumSamples());
+        for (int channel = 0; channel < juce::jmin(2, getTotalNumInputChannels()); ++channel) {
+            const auto* samples = buffer.getReadPointer(channel);
+            for (int frame = 0; frame < count; ++frame)
+                if (std::isfinite(samples[frame]))
+                    gainCheckMaximum = std::max(gainCheckMaximum, std::abs(samples[frame]));
+        }
+        gainCheckRemaining -= count;
+        if (gainCheckRemaining == 0) {
+            gainCheckPeak.store(gainCheckMaximum, std::memory_order_relaxed);
+            gainCheckState.store(3, std::memory_order_release);
+        }
+    }
 
     if (resetMeter.exchange(false, std::memory_order_relaxed))
         chain.resetLoudness();
@@ -199,6 +228,23 @@ float Plugin::value(const juce::String& id) const noexcept
     return 0;
 }
 
+void Plugin::startGainCheck() noexcept
+{
+    gainCheckState.store(1, std::memory_order_release);
+    gainCheckRequest.store(true, std::memory_order_release);
+}
+
+float Plugin::suggestedInputDb() const noexcept
+{
+    if (gainCheckState.load(std::memory_order_acquire) != 3)
+        return std::numeric_limits<float>::quiet_NaN();
+    const auto peak = gainCheckPeak.load(std::memory_order_relaxed);
+    if (!std::isfinite(peak) || peak < 0.004f || peak >= 1.0f)
+        return std::numeric_limits<float>::quiet_NaN();
+    const auto db = -6.0f - 20.0f * std::log10(peak);
+    return db >= -24.0f && db <= 24.0f ? db : std::numeric_limits<float>::quiet_NaN();
+}
+
 bool Plugin::writeValue(const juce::String& id, float value)
 {
     if (auto* parameter = parameters.getParameter(id)) {
@@ -217,7 +263,7 @@ juce::MemoryBlock Plugin::preset(int stage) const
 {
     juce::MemoryOutputStream stream;
     stream.writeInt(0x58564653);
-    stream.writeInt(1);
+    stream.writeInt(2);
     stream.writeInt(stage);
     for (size_t index = 0; index < controls().size(); ++index) {
         if (stage < 0 || static_cast<int>(controls()[index].stage) == stage) {
@@ -233,23 +279,32 @@ bool Plugin::restorePreset(const void* data, size_t bytes, int stage)
     if (data == nullptr || bytes < 20 || bytes > 4096 || (bytes - 12) % 8 != 0)
         return false;
     juce::MemoryInputStream stream(data, bytes, false);
-    if (stream.readInt() != 0x58564653 || stream.readInt() != 1 || stream.readInt() != stage)
+    if (stream.readInt() != 0x58564653)
+        return false;
+    const auto version = stream.readInt();
+    if ((version != 1 && version != 2) || stream.readInt() != stage
+        || stage < -2 || stage >= static_cast<int>(Stage::count))
         return false;
 
     std::vector<std::pair<int, float>> entries;
-    int last = -1;
-    while (!stream.isExhausted()) {
-        const auto index = stream.readInt();
+    const auto legacyEnd = std::find_if(controls().begin(), controls().end(), [](const Control& control) {
+        return control.id == "meterOn";
+    });
+    if (legacyEnd == controls().end()) return false;
+    const auto oldCount = static_cast<size_t>(std::distance(controls().begin(), legacyEnd) + 1);
+    for (size_t index = 0; index < controls().size(); ++index) {
+        const auto& control = controls()[index];
+        if (stage >= 0 && static_cast<int>(control.stage) != stage) continue;
+        if (version == 1 && index >= oldCount) {
+            entries.emplace_back(static_cast<int>(index), control.initial);
+            continue;
+        }
+        if (stream.getNumBytesRemaining() < 8 || stream.readInt() != static_cast<int>(index)) return false;
         const auto number = stream.readFloat();
-        if (index <= last || index >= static_cast<int>(controls().size()) || !std::isfinite(number))
-            return false;
-        const auto& control = controls()[static_cast<size_t>(index)];
-        if ((stage >= 0 && static_cast<int>(control.stage) != stage)
-            || number < control.minimum || number > control.maximum)
-            return false;
-        entries.emplace_back(index, number);
-        last = index;
+        if (!std::isfinite(number) || number < control.minimum || number > control.maximum) return false;
+        entries.emplace_back(static_cast<int>(index), number);
     }
+    if (!stream.isExhausted()) return false;
     for (const auto& [index, number] : entries) {
         const auto& control = controls()[static_cast<size_t>(index)];
         auto* parameter = parameters.getParameter(control.id);

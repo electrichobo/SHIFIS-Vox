@@ -29,8 +29,17 @@
 - The local plugin archive is `build-release/SHIFIS-Vox-0.1.1-Windows-x64.zip`. The randomized WAV pack is `build-speech/SHIFIS-Vox-blind-AB.zip`. The separate scoring key is `build-speech/blind-ab-key.json`.
 - Use `tests/match_speech.py` and the Release `shifis_plugin_tests` executable to render new speech clips or compare parameter variants.
 
+## 0.1.2 feature pass
+
+- Input now offers a five-second peak check and a user-applied trim suggestion near -6 dBFS. Clipped or very quiet input produces no suggestion. The check holds only a peak value in memory and records no audio.
+- Expander attack and release, dehum harmonic count, and limiter release are now host parameters. They are appended after the 0.1.1 parameter range, so existing parameter IDs and indices remain in place.
+- Preset format version two requires a complete, ordered set of records. Version-one host, chain, and stage data can load with default values for the added controls. Tests cover the legacy stage migration and rejection of a missing complete record.
+- The 0.1.1 randomized playback pack is held for the later bulk listening pass. No new listening preference was inferred from this feature work.
+- The 0.1.2 Release build, both CTest suites, and pluginval 1.0.4 at strictness 8 passed. The local archive is `build-release/SHIFIS-Vox-0.1.2-Windows-x64.zip`. The VST3 binary SHA-256 is `22068ee36a2856251b956e4ad94966de73dd3bd6239433b4c7b1eba6c161b6c3`.
+- The exact 0.1.2 bundle initialized and recorded in the isolated portable OBS 33.1.0-beta1 profile. Dry and filtered stereo AAC tracks decoded. Five speech windows were 12.71 to 12.87 dB apart with the scene's -12.6 dB input trim. The hidden-window run did not inspect editor controls.
+
 ## Open verification
 
-Run blind human listening and record the responses before revising the profiles again. Verify vMix 29 and Resolve 21.2 separately, including mono and stereo layout, editor scaling, automation, and saved-state recall. Measure actual OBS monitoring and A/V sync with a shared timestamped source.
+Verify 0.1.2 editor interaction and live mic/mono in OBS, then verify vMix 29 and Resolve 21.2 separately, including mono and stereo layout, editor scaling, automation, and saved-state recall. Measure actual OBS monitoring and A/V sync with a shared timestamped source. Run the bulk blind listening pass only after the feature and host checks are complete.
 
 The core's de-reverb reduces late tails between phrases. Its effectiveness in different rooms still needs listening tests. Sample limiting and integrated loudness estimation have their current scope marked in the README. Leave release licensing and signing open until the owner makes the distribution decision.

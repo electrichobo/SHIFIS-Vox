@@ -27,7 +27,8 @@ Each role assigns responsibility for a review or a change. Spawn scoped agents w
 ## Audio and state contracts
 
 - Keep allocations, locks, file access, network operations, and UI work out of the audio callback.
-- Preserve parameter IDs and version-one preset indices. Append fields or write a versioned migration. Exercise host recall when adding a parameter.
+- Preserve parameter IDs and version-one preset indices. Version two appends four controls after `meterOn`. A version-one load fills those controls with defaults. Reject missing or extra records before changing any parameter. Exercise host recall when adding a parameter.
+- Keep the five-second gain check read-only until the operator selects **Apply trim**. An invalid reading must never adjust gain.
 - Keep signal paths serial and preserve downstream settings through bypass. Test toggles on a sustained source and on speech.
 - Keep releases offline. Review dependency changes for network behavior and licensing. Keep user presets and test audio out of Git.
 
