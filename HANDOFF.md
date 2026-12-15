@@ -40,6 +40,10 @@
 
 ## Open verification
 
-Verify 0.1.2 editor interaction and live mic/mono in OBS, then verify vMix 29 and Resolve 21.2 separately, including mono and stereo layout, editor scaling, automation, and saved-state recall. Measure actual OBS monitoring and A/V sync with a shared timestamped source. Run the bulk blind listening pass only after the feature and host checks are complete.
+The 0.1.3 candidate adds low, middle, and high register starts at 60, 75, and 90 Hz. Its 40-render sample probe, both CTest suites, and pluginval strictness 8 passed. The limiter-enable transition now respects the sample ceiling. The local archive is `build-release/SHIFIS-Vox-0.1.3-Windows-x64.zip`; VST3 SHA-256 is `7a6bbf3941967dae82b8e1531cc782777b526803ed0739e3f0a97f99bd998be5`. See [Validation](VALIDATION.md#013-sample-gate). The candidate has not had human preference scoring.
+
+Resolve 21.2 Studio discovered and inserted the exact 0.1.3 VST3 in a new scratch project, opened its editor, played a speech fixture, exported non-silent stereo PCM, and recalled the insert after reopening the project. Its original VST scan paths were restored. The render was not compared with a bypassed Resolve export. See [Resolve validation](VALIDATION.md#resolve-212-studio-scratch-test).
+
+Verify 0.1.3 editor interaction and sample-fed mono in OBS. Resolve still needs a true mono plug-in bus, a stereo source, automation, and a bypassed export comparison. vMix 29 has not opened a test window or loaded the workspace-only bundle. Its documented scan workflow expects an installed VST3, so a reversible test installation and scratch preset are needed. The ten existing fixtures lack spontaneous conversation, direct consumer-mic speech, and labeled natural plosives and sibilance. Add those before bulk blind listening. Live microphones, actual OBS monitoring, and A/V sync follow the sample gate.
 
 The core's de-reverb reduces late tails between phrases. Its effectiveness in different rooms still needs listening tests. Sample limiting and integrated loudness estimation have their current scope marked in the README. Leave release licensing and signing open until the owner makes the distribution decision.

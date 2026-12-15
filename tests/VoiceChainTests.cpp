@@ -176,6 +176,16 @@ void limiterAndStereoLink()
     check(std::all_of(right.begin(), right.end(), [ceiling](float sample) { return near(sample, -0.2f * ceiling, 0.0001f); }),
           "linked limiter applies matched gain to the quieter channel");
     check(chain.meters().limiterReductionDb > 8.0f, "limiter reports gain reduction");
+
+    settings.limiterEnabled = false;
+    chain.setSettings(settings);
+    chain.reset();
+    settings.limiterEnabled = true;
+    chain.setSettings(settings);
+    Signal enabling(128, 1.5f);
+    render(chain, enabling);
+    check(std::all_of(enabling.begin(), enabling.end(), [ceiling](float sample) { return sample <= ceiling + 0.0001f; }),
+          "enabling limiter holds its sample ceiling throughout the fade");
 }
 
 void blockIndependenceAndFiniteOutput()
@@ -302,6 +312,42 @@ void benchmark(std::string_view label, const VoiceChain::Settings& settings)
               << "% of real time on this run)\n";
 }
 
+void benchmarkInstances()
+{
+    constexpr int instances = 8;
+    constexpr int block = 128;
+    constexpr int blocks = 20 * rate / block;
+    std::array<VoiceChain, instances> chains;
+    std::array<std::array<float, block>, instances> left {}, right {};
+    std::array<float, block> sourceLeft {}, sourceRight {};
+    for (int frame = 0; frame < block; ++frame) {
+        sourceLeft[frame] = 0.35f * std::sin(2.0 * std::numbers::pi * 191.0 * frame / rate);
+        sourceRight[frame] = 0.10f * std::sin(2.0 * std::numbers::pi * 5923.0 * frame / rate);
+    }
+    for (auto& chain : chains) {
+        chain.setSettings(engaged());
+        chain.prepare(rate);
+    }
+    std::vector<double> times;
+    times.reserve(blocks);
+    for (int iteration = 0; iteration < blocks; ++iteration) {
+        for (int instance = 0; instance < instances; ++instance) {
+            left[instance] = sourceLeft;
+            right[instance] = sourceRight;
+        }
+        const auto start = std::chrono::steady_clock::now();
+        for (int instance = 0; instance < instances; ++instance) {
+            std::array<float*, 2> pointers{left[instance].data(), right[instance].data()};
+            chains[instance].process(pointers.data(), 2, block);
+        }
+        times.push_back(std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - start).count());
+    }
+    std::sort(times.begin(), times.end());
+    std::cout << instances << " fully enabled instances per " << block << "-frame block: median "
+              << times[times.size() / 2] << " ms, p99 " << times[times.size() * 99 / 100]
+              << " ms, worst " << times.back() << " ms; host buffer " << 1000.0 * block / rate << " ms\n";
+}
+
 }
 
 int main(int argc, char* argv[])
@@ -318,7 +364,21 @@ int main(int argc, char* argv[])
     std::cout << "Voice chain checks passed\n";
     if (argc == 2 && std::string_view(argv[1]) == "--benchmark") {
         benchmark("Factory defaults", {});
+        benchmark("Neutral, no loudness", neutral());
+        auto compressorOnly = neutral();
+        compressorOnly.compressorEnabled = true;
+        benchmark("Compressor only", compressorOnly);
+        auto expanderOnly = neutral();
+        expanderOnly.expanderEnabled = true;
+        expanderOnly.expanderThresholdDb = -10.0f;
+        benchmark("Expander only", expanderOnly);
+        auto tonalOnly = neutral();
+        tonalOnly.tonalEnabled = true;
+        for (auto& band : tonalOnly.tonalBands)
+            band = {true, 1000.0f, 1.0f, 1.0f};
+        benchmark("Ten tonal bands", tonalOnly);
         benchmark("All stages and ten EQ bands", engaged());
+        benchmarkInstances();
     }
     return 0;
 }

@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.24)
-project(SHIFISVox VERSION 0.1.2 LANGUAGES C CXX)
+project(SHIFISVox VERSION 0.1.3 LANGUAGES C CXX)
 
 option(SHIFIS_BUILD_PLUGIN "Build the VST3 plugin" ON)
 include(CTest)

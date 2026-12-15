@@ -437,7 +437,9 @@ void VoiceChain::processLimiter(float* const* samples, int channels, int frames)
         const auto peak = channelPeak(samples, channels, frame);
         const auto limit = peak > ceiling ? ceiling / peak : 1.0f;
         limiterGain = std::min(limit, limiterGain + limiterRelease * (1.0f - limiterGain));
-        const auto blend = 1.0f + limiterMix * (limiterGain - 1.0f);
+        const auto blend = settings.limiterEnabled
+            ? std::min(1.0f + limiterMix * (limiterGain - 1.0f), limit)
+            : 1.0f + limiterMix * (limiterGain - 1.0f);
         lowestGain = std::min(lowestGain, blend);
         for (int channel = 0; channel < channels; ++channel)
             samples[channel][frame] *= blend;

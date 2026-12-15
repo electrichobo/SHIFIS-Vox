@@ -1,5 +1,35 @@
 # Speech tuning and OBS validation
 
+## 0.1.3 sample gate
+
+The Release build and both CTest suites passed after adding three register starting profiles and fixing the limiter-enable ceiling leak. Tracktion pluginval 1.0.4 passed the VST3 at strictness 8. The limiter regression drives an above-ceiling sample while turning the limiter on; the enabled output now stays at or below its sample ceiling throughout the transition.
+
+The 0.1.3 VST3 binary SHA-256 is `7a6bbf3941967dae82b8e1531cc782777b526803ed0739e3f0a97f99bd998be5`. The Windows x64 archive SHA-256 is `d1d65fac07fffe102fb6e69c6b88d46de4f5f3d3b709942b2d155ad59dd52860`.
+
+### Resolve 21.2 Studio scratch test
+
+The test used a new local project, `SHIFIS-Vox Host QA 2026-12-15`, and a new timeline with `clean-bdl.wav`. Existing projects were not opened. A temporary VST scan path to the 0.1.3 build made SHIFIS-Vox appear in Fairlight's VST Effects browser. The effect inserted in Audio 1 / Slot 1, and its native editor opened with the profile, stage, bypass, trim, and meter controls.
+
+Transport advanced through the sample. An audio-only export completed to `build-resolve/shifis_resolve_013_clean_bdl.wav`: stereo 24-bit PCM at 48 kHz, 430,000 frames, peak -4.89 dBFS, and RMS -23.10 dBFS. The scratch project saved and reopened with the insert visible. These observations show discovery, editor, transport, export, and insert recall. The export was non-silent but was not compared to a bypassed Resolve export, so it does not isolate the plug-in's audio change. The source was placed on a 2.0 track; a true mono plug-in bus and stereo source remain untested.
+
+Resolve's original three VST scan paths were restored in their original order, the temporary path was removed, and Resolve closed. vMix insertion remains open.
+
+The installed vMix 29 test launch did not expose a window, and no vMix preset was opened or changed. Its [vendor guide](https://www.vmix.com/help29/AudioPlugins.html) documents automatic discovery of installed 64-bit VST3 plug-ins. The current bundle is in a workspace build folder. A vMix result requires a reversible standard-path test installation and a blank scratch preset; host support alone is not a plug-in verification.
+
+`tests/probe_register_profiles.py` rendered dry, low, middle, and high starts on all ten existing 48 kHz mono fixtures. It checked 40 output files for finite samples, equal length, and the sample ceiling. On this corpus, its 60–200 Hz one-pole body estimate for the 90 Hz start was 0.04 to 0.57 dB below the 60 Hz start. The highest profile sample peak was -4.48 dBFS from inputs calibrated to -6 dBFS. These values show a small, orderly cutoff effect on these samples. They do not establish which profile sounds best. The full report is local at `build-speech/register-probe.json`.
+
+The Release synthetic stereo benchmark at 48 kHz and 128 frames per block processed 20 seconds in 46 ms with defaults and 263 ms with every stage and all ten EQ bands active, or about 0.23% and 1.31% of one core in that run. The benchmark excludes the host and device driver and is an average, not a worst-callback measurement.
+
+An eight-instance synthetic stress run with every stage and all ten EQ bands active measured 0.439 ms median, 0.799 ms at the 99th percentile, and 1.133 ms worst for eight serial 128-frame callbacks. The corresponding 48 kHz host block lasts 2.667 ms. This is a local host-free probe with a repeating synthetic buffer; it does not establish worst-case timing inside OBS, vMix, or Resolve.
+
+The full 0.1.3 mechanical render completed dry plus seven profiles on all ten fixtures. All 80 saved playback WAVs matched their per-fixture target within 0.058 LU when reread from disk. This verifies rendering and playback-level preparation; no human preference score was assigned. The ignored report and audio are under `build-speech/bulk-013`.
+
+The existing corpus has six short clean read utterances and four controlled impairments. It has no spontaneous conversation, direct laptop or consumer microphone recording, or timestamps for natural plosives and sibilance. Candidate additions include the creator's [Open Yap 1K sample](https://huggingface.co/datasets/TheAgenticDataCompany/open-yap-1k/blob/main/README.md) for natural two-person conversation, [Edinburgh DR-VCTK](https://datashare.ed.ac.uk/handle/10283/3038) for paired device and office response, and the [OSF computer-microphone corpus](https://doi.org/10.17605/OSF.IO/45D8J). Audio licenses and effective bandwidth need a per-file manifest before inclusion. No new source recordings were downloaded in this pass.
+
+The checked-in `tests/fixture-manifest.json` identifies the ten local WAVs by SHA-256. `python tests/check_fixture_manifest.py build-speech/inputs` verified all ten hashes and mono 48 kHz PCM16 formats. This check catches a changed sample before a future profile comparison uses it.
+
+A source search found no socket, HTTP, or telemetry code in `src`. The VST3's direct Windows DLL dependencies contain no WinHTTP, WinINet, or Winsock DLL. CMake may download the pinned JUCE archive while building; that is a build-time dependency, not a plugin runtime connection. This is a static review, so a release audit should still inspect the final packaged binary and dependencies.
+
 ## 0.1.2 feature gate
 
 The 0.1.2 Release build and both CTest suites passed on Windows x64. Tests cover the five-second gain check at 48 kHz, its -6 dBFS suggestion, strict preset completeness, version-one stage migration, the dehum harmonic control, and visible input controls at the 745 × 540 editor minimum. Tracktion pluginval 1.0.4 passed the final VST3 at strictness 8. The binary SHA-256 is `22068ee36a2856251b956e4ad94966de73dd3bd6239433b4c7b1eba6c161b6c3`.

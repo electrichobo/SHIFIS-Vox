@@ -1,0 +1,17 @@
+{
+  "format": "mono PCM16 WAV, 48000 Hz",
+  "calibration": "sample peak -6 dBFS before profile rendering",
+  "provenance_notes": "See VALIDATION.md for source URLs, licenses, conversion, and impairment recipes. These WAVs are local test assets and are not stored in Git.",
+  "fixtures": [
+    {"file": "clean-bdl.wav", "role": "clean read speech", "source": "CMU ARCTIC bdl", "sha256": "150df1a1f3e0f16f1cab939a4fa2c1f4a43381cf2b3d4c34ff80df88ec6c8c6d"},
+    {"file": "clean-slt.wav", "role": "clean read speech", "source": "CMU ARCTIC slt", "sha256": "16985e3749548c7384e29a1f8046e5c932a445fee0baa83c4e6f59c5824652ac"},
+    {"file": "clean-vctk-p236_294-mic1.wav", "role": "clean read speech", "source": "VCTK p236", "sha256": "2493c7fe7dd30b95b7bbbb459cb40f8fb08d9f34d9fc0128676cb65bf7ad26eb"},
+    {"file": "clean-vctk-p260_003-mic1.wav", "role": "clean read speech", "source": "VCTK p260", "sha256": "33d5cc31ea04004725c2825a74da12f451df331c5724211cd41b5d66eb6b8514"},
+    {"file": "clean-vctk-p281_317-mic1.wav", "role": "clean read speech", "source": "VCTK p281", "sha256": "d1823945379c09e7645e0d71600e8733272df6a2dd8ed6895a1e62f5d5b73a7d"},
+    {"file": "clean-voices-src.wav", "role": "clean read speech", "source": "VOiCES speaker 0307", "sha256": "aecedd65ea0e7e04211117f1319d3f89c1d7904db39870d31cfdc21c3be3d5f2"},
+    {"file": "babble-slt.wav", "role": "recorded babble mix", "source": "CMU ARCTIC slt with VOiCES babble", "sha256": "524e577c119f7e54c48140f250722021c99dcb125279784d5fe948f6f8da50b6"},
+    {"file": "fan-bdl.wav", "role": "generated fan and hum mix", "source": "CMU ARCTIC bdl", "sha256": "0e8931a636f4c2736f9fc3b1d49462a5740c4eaf27a299b5082c60adcd8c1882"},
+    {"file": "room-bdl.wav", "role": "measured room impulse convolution", "source": "CMU ARCTIC bdl with VOiCES room impulse", "sha256": "ac43f112c1dde45b45bcb04b4c875d04b6e65fc8554ae5e88e31b421ca477835"},
+    {"file": "stress-bdl.wav", "role": "synthetic click and plosive defects", "source": "CMU ARCTIC bdl", "sha256": "2f8f8a91d7ba7769c56dc65191a4d6fe1ad4a20796a790363aa5bf3ec921033b"}
+  ]
+}

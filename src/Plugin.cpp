@@ -325,7 +325,7 @@ void Plugin::setStateInformation(const void* data, int size)
 
 void Plugin::applyFactory(int profile)
 {
-    if (profile < 1 || profile > 4)
+    if (profile < 1 || profile > 7)
         return;
     for (const auto& control : controls()) {
         if (control.stage != Stage::input)
@@ -333,6 +333,11 @@ void Plugin::applyFactory(int profile)
     }
     if (profile == 1)
         return;
+
+    if (profile >= 5) {
+        writeValue("highHz", profile == 5 ? 60.0f : profile == 6 ? 75.0f : 90.0f);
+        return;
+    }
 
     if (profile == 2) {
         writeValue("highHz", 65);

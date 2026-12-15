@@ -14,15 +14,15 @@ The table describes host support for the format. The [validation report](VALIDAT
 
 ## Signal chain to test
 
-The order and values below are engineering candidates. The alpha processes plosives before the high-pass filter so the detector sees the full low band. It uses causal impulse attenuation, two-band denoising, and room-tail attenuation. The [README](README.md) records the implemented chain and factory profiles. Tune with level-matched speech from different voices, microphones, and rooms. Set microphone gain at the interface first if the incoming waveform is already clipped. Mic placement and a pop filter can reduce room reflections and plosives before they reach the plug-in. [Shure recording techniques](https://www.shure.com/en-US/docs/education/Microphone-Techniques-for-Recording)
+The fixed order below matches the DSP. It is a low-latency working order, not a universal optimum. The alpha processes plosives before the high-pass filter so the detector sees the full low band. It uses causal impulse attenuation, two-band denoising, and room-tail attenuation. CEDAR's restoration guidance supports repairing impulses before broadband noise reduction. Tune with speech from different voices, microphones, and rooms. Set microphone gain at the interface first if the incoming waveform is already clipped. Mic placement and a pop filter can reduce room reflections and plosives before they reach the plug-in. [CEDAR restoration manual](https://support.cedaraudio.com/downloads/manual_seriesx.pdf) · [Shure recording techniques](https://www.shure.com/en-US/docs/education/Microphone-Techniques-for-Recording)
 
 | Order | Stage | Starting point and reason |
 | --- | --- | --- |
 | 1 | Input trim | Use pre-trim and post-trim sample-peak readings. Aim around -6 dBFS on emphatic speech. Leave trim steady during a take so noise and dynamics thresholds stay meaningful. |
 | 2 | Declick | Try a short prediction-error detector with tightly bounded interpolation for isolated impulses. Compare placement before and after the high-pass. Filtering a click first can spread its energy across neighboring samples. Protect stops, lip smacks that belong to the performance, and keyboard transients that overlap speech. [Godsill and Rayner on impulsive noise](https://www.jstor.org/stable/4355927) |
-| 3 | High-pass | Start at 75 Hz with a 12 dB/octave slope. Compare 60, 80, and 100 Hz by ear on close, low voices and rumbling inputs. A higher cutoff can remove the body of a voice. [Audio EQ Cookbook](https://www.w3.org/TR/audio-eq-cookbook/) |
-| 4 | Dehum | Use narrow 50 or 60 Hz notches and only the harmonics the recording needs. Apply before broadband denoising to keep strong tonal interference out of the noise estimate. Expose the frequency and harmonic count. |
-| 5 | Deplosive | Try a fast, limited reduction in the lowest band on short bursts with unusually strong low-band energy. Filter just the burst so ordinary vowels retain their weight. Evaluate whether the detector needs an earlier tap to see the burst before the high-pass. |
+| 3 | Deplosive | Reduce short low-frequency bursts before the high-pass filter spreads or hides the detector's evidence. Keep the reduction limited so ordinary vowels retain their weight. |
+| 4 | High-pass | Start at 75 Hz with a 12 dB/octave slope. Compare 60, 75, and 90 Hz on the sample corpus. A higher cutoff can remove the body of a voice. [Audio EQ Cookbook](https://www.w3.org/TR/audio-eq-cookbook/) |
+| 5 | Dehum | Use narrow 50 or 60 Hz notches and only the harmonics the recording needs. Apply before broadband denoising to keep strong tonal interference out of the noise estimate. Expose the frequency and harmonic count. |
 | 6 | Denoise | Prototype local spectral attenuation with a noise estimate and smoothed gain. Start at 3 to 6 dB maximum reduction on steady fan noise. Measure processing delay and listen for watery consonants as suppression increases. A 512-sample window at 48 kHz spans 10.7 ms. Actual delay depends on overlap, scheduling, and lookahead. [Martin on minimum-statistics noise estimation](https://www.iks.rwth-aachen.de/en/publications/publications-detail//martin01c/), [Speex preprocessor](https://www.speex.org/docs/api/speex-api-reference/group__SpeexPreprocessState.html) |
 | 7 | De-reverb | Evaluate conservative late-tail suppression in a shared short-time Fourier transform, then compare against a small online weighted prediction error prototype. Estimate and attenuate late reflections. Keep bypass as the clean-source default. Room noise, changing mic positions, single-channel recordings, and weak speech can cause estimation errors. The WPE research is a reference for evaluation. [NTT linear-prediction research](https://ntt-review.jp/archive/ntttechnical.php?contents=ntr201107ra3.html), [NARA-WPE reference implementation](https://github.com/fgnt/nara_wpe) |
 | 8 | Gate or expander | Default to downward expansion around 1.5:1 to 2:1 with a 6 to 12 dB range, a threshold just above the measured room floor, and a release around 150 ms. Use a short opening time and a hold control. Listen for missing word endings and room-tone pumping. |
@@ -33,7 +33,21 @@ The order and values below are engineering candidates. The alpha processes plosi
 | 13 | Output trim and limiter | Place output trim ahead of the final ceiling. A causal sample limiter can catch sample peaks in Live mode, with an initial -2 or -3 dBFS ceiling. A true-peak mode needs measured interpolation and enough lookahead for gain reduction. Label the meter and ceiling in dBFS or dBTP as implemented. [ITU-R BS.1770-5](https://www.itu.int/rec/R-REC-BS.1770-5-202311-I/en) |
 | 14 | Loudness and peak meter | Read after the limiter. Validate momentary, short-term, integrated loudness and true peak against published test signals before claiming standards conformance. Let the output pass when the meter is disabled. [EBU Tech 3341](https://tech.ebu.ch/docs/tech/tech3341.pdf), [EBU loudness tests](https://tech.ebu.ch/loudness/) |
 
-Compare declick placement and the order of denoise and de-reverb on the same damaged clips. Test the de-esser after compression or tonal EQ when a profile brightens sibilance. Keep one documented order per release for predictable recall.
+Compare declick placement and the order of denoise and room-tail reduction on the same damaged clips. Test the de-esser after compression or tonal EQ if a brightened sample becomes more sibilant. Both placements can work, so retain the fixed order until a repeatable result justifies a change. [iZotope on de-esser placement](https://www.izotope.com/en/learn/the-dos-and-donts-of-de-essing.html)
+
+## Register starting points
+
+Speaking pitch does not determine vocal-tract resonances, sibilance, microphone response, or room noise. The low, middle, and high register factory starts therefore change only the high-pass cutoff to 60, 75, and 90 Hz. They leave corrective and tonal EQ flat and restoration and dynamics bypassed. These cutoffs are conservative candidates to check on samples, not measured optima. Adjust a profile if its cutoff removes body or leaves rumble. Set compression from gain reduction on the recording, and de-essing from actual S and SH sounds. [Speech source-filter theory](https://www.mq.edu.au/faculty-of-medicine-health-and-human-sciences/departments-and-schools/department-of-linguistics/our-research/phonetics-and-phonology/speech/acoustics/acoustic-theory-of-speech-production/source-filter-theory) · [Shure vocal guidance](https://help.shure.com/en-US/insights/how-to-record-and-mix-vocals) · [Speaking-pitch study](https://pubmed.ncbi.nlm.nih.gov/27370073/)
+
+| Control | Low register start | Middle register start | High register start |
+| --- | --- | --- | --- |
+| Input trim | Keep the operator's gain-check value | Same | Same |
+| High-pass | 60 Hz, on | 75 Hz, on | 90 Hz, on |
+| Dehum, declick, deplosive, denoise, room-tail reduction | Off until the defect is present | Same | Same |
+| Expander, corrective EQ, de-esser, compressor, ten-band EQ | Off or flat until the recording calls for them | Same | Same |
+| Output trim and sample limiter | 0 dB trim, -1.5 dBFS ceiling | Same | Same |
+
+For a polished close microphone, the separate **Close-mic studio** profile adds gentle compression and limited de-essing. **Live broadcast** adds a restrained expander. Those are use-case profiles, not pitch corrections. Thresholds and reduction must be checked on the recording after input trim.
 
 ## Candidate profiles and latency
 
@@ -43,6 +57,19 @@ Compare declick placement and the order of denoise and de-reverb on the same dam
 - **Noisy Room** enables moderate denoise once validated. Leave de-reverb off until the operator has compared it against bypass on that room.
 
 Measure Live mode and restoration mode separately. Preallocate audio buffers and align the dry path to the delayed path when a processor has latency. Keep reported latency stable while toggling modules within a mode. Check mono and linked stereo at 44.1, 48, and 96 kHz, with irregular block sizes and several instances. Record real-time processing time with the editor open and closed. Treat measured CPU, host compensation, and end-to-end sync as separate results.
+
+## Missing or unproven elements
+
+| Element | Effect on the product | Candidate decision |
+| --- | --- | --- |
+| True-peak measurement and standards vectors | A sample ceiling can miss peaks between samples, especially after encoding. The current integrated LUFS value is an estimate. | Validate against published signals before claiming BS.1770 or EBU conformance. Keep sample-peak and estimate labels in the meantime. [ITU-R BS.1770-5](https://www.itu.int/rec/R-REC-BS.1770-5-202311-I/en) · [EBU Tech 3341](https://tech.ebu.ch/docs/tech/tech3341.pdf) |
+| Overlapping-speech de-reverb | The current causal room-tail stage works mainly in gaps. Early reflections under words may remain. | Test untreated-room samples. Improve the algorithm only if measured and heard results justify its CPU or latency cost; otherwise keep the narrow help text. |
+| Expander hold and knee | Hold can prevent chatter around word endings; a knee can soften transitions. Both add parameters and state-migration work. | Add hold first if samples show chopping or pumping. Keep the gentle expander as the default. [Shure DP11EQ guide](https://pubs.shure.com/view/guide/DP11EQ/en-US.pdf) |
+| True-peak limiting or lookahead | A tighter encoded peak ceiling may require delay and more work per sample. | Keep the zero-buffer sample limiter for live use until a measured inter-sample defect warrants another mode. Report any added latency to the host. |
+| Built-in loudness-matched monitor | This could speed tuning, but a level-matched external pack already supports the planned bulk comparison. | Add only if operators cannot make reliable comparisons with the external pack. |
+| Full-program delivery target | Voice insert loudness does not equal final-program loudness after music, effects, host routing, and encoding. | State delivery targets as host/export checks, not automatic voice-preset values. [EBU R 128](https://tech.ebu.ch/publications/r128/) |
+
+The Release benchmark put the fully enabled synthetic chain at about 1.3% of one core on the current test machine. Active dynamics use exact per-sample power functions. Their measured cost is small enough that an approximation would introduce sound risk without a demonstrated resource need; multi-instance worst-callback timing is still required.
 
 ## Advisory review
 

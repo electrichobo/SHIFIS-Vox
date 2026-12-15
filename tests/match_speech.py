@@ -144,10 +144,10 @@ def main():
     parser.add_argument("inputs", type=Path, nargs="+")
     parser.add_argument("--jobs", type=int, default=1, help="Number of source clips to process concurrently")
     parser.add_argument("--variant", action="append", type=variant,
-                        help="name:profile[,parameter=value...] (default: dry plus all four profiles)")
+                        help="name:profile[,parameter=value...] (default: dry plus all seven profiles)")
     args = parser.parse_args()
     variants = args.variant or [(name, [str(profile)]) for profile, name in
-                                enumerate(("dry", "clean", "studio", "live", "room"))]
+                                enumerate(("dry", "clean", "studio", "live", "room", "low", "middle", "high"))]
     if len({name.casefold() for name, _ in variants}) != len(variants):
         parser.error("Variant names must be unique")
     if len({path.stem.casefold() for path in args.inputs}) != len(args.inputs):

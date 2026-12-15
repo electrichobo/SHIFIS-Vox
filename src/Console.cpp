@@ -272,6 +272,9 @@ public:
         factory.addItem("Close-mic studio", 2);
         factory.addItem("Live broadcast", 3);
         factory.addItem("Room noise cleanup", 4);
+        factory.addItem("Low register start", 5);
+        factory.addItem("Middle register start", 6);
+        factory.addItem("High register start", 7);
         factory.onChange = [this] {
             if (factory.getSelectedId() > 0) {
                 const auto name = factory.getText();

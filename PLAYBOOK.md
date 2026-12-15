@@ -42,3 +42,39 @@ The editor takes its cues from a broadcast control room. Energy 2, rhythm 2, mot
 - A plain text name identifies the product while the identity is in development. Meters animate in response to input.
 
 Use the requested ADHD, Humanizer, and Antislop skills when updating the docs and editor. Apply Antislop's design, interaction, and accessibility checks with evidence from an actual host before release.
+
+## Route to a release candidate
+
+Work through these gates in order. Record the result in [Validation](VALIDATION.md), update the [Roadmap](ROADMAP.md), and keep the [Handoff](HANDOFF.md) pointed at the latest reproducible build. A failed check becomes a specific fix and a repeat of that check. Keep using sample recordings until all sample gates pass; live microphone work follows.
+
+### 1. Freeze the candidate feature set
+
+- Inventory every original stage, its bypass, host parameter, help text, and stage preset. Check that the whole chain and host project state recall the same settings.
+- Retain one documented chain order per candidate. Run targeted sample probes before changing the order, especially for deplosive versus high-pass and de-esser versus compression.
+- Keep the low, middle, and high register starts conservative. Their 60, 75, and 90 Hz cutoffs are initial choices. Pitch alone cannot choose EQ, de-essing, compression, or restoration.
+- Keep claims exact. A sample limiter is a sample limiter. Integrated loudness is an estimate until reference-vector validation supports a stronger claim. The current de-reverb acts mainly on tails between phrases.
+
+### 2. Pass the sample corpus
+
+- Keep a manifest of source URL and revision, original and derived hashes, source license and redistribution terms, sample rate and effective bandwidth, device and room labels, gain calibration, and defect timing. Include low, middle, and high voices; quiet and emphatic speech; natural plosives and sibilants; hum; fan or crowd noise; and untreated-room reflections. Add conversational and laptop-mic recordings before judging presets.
+- Render every factory profile and a dry reference from the same input with fixed blocks. Check length, finite samples, channel linkage, peak ceiling, saved-state recall, and whether each enabled processor acts on its intended defect.
+- Measure low-band retention, consonant-band change, gap reduction, gain reduction, and artifacts on the impaired samples. Use these measurements to reject broken settings, not to assert that a voice sounds better.
+- After the feature set and objective checks pass, prepare a randomized, playback-loudness-matched pack. A human listener scores clarity, body, sibilance, pumping, word endings, and preference on the same passages. No profile is called ideal from meters alone. Repeat a failed profile on more than one speaker or recording before changing its default.
+
+### 3. Prove host and performance behavior
+
+- Use only scratch OBS profiles and scratch vMix or Resolve productions. Never save over an existing user project. Keep sample audio in ignored build folders.
+- In OBS 33.1 or later, vMix, and Resolve, check scan, native editor, mono and stereo audio, bypass, automation, stage and full presets, reopen and recall, and rendered output. Record host version and VST3 binary hash for every result.
+- Test 44.1, 48, and 96 kHz; 64 to 1,024 frame blocks; editor open and closed; and several simultaneous instances. Record average and worst callback duration, audio dropouts, and host-reported latency. The candidate keeps zero added samples unless a measured sound-quality benefit justifies a latency change.
+- Run the DSP and plugin suites and pluginval strictness 8 against the exact candidate bundle after the last source change.
+
+### 4. Move to live sources
+
+Start only after the sample and host gates pass. Test microphones and rooms with the operator present. Check interface clipping, monitoring delay, A/V sync, and long-session fatigue. Record adjustments as microphone and room examples; do not silently rewrite the factory profiles from one live setup.
+
+### 5. Review the candidate package
+
+- Audit the audio callback for allocation, locks, file access, UI work, and networking. Fuzz preset headers, scopes, lengths, numeric ranges, and legacy migration. Verify no telemetry or call-home behavior in source and dependencies.
+- Validate loudness and true-peak claims against published vectors or keep the current qualified labels. Delivery loudness belongs to the full programme, which may also contain music and effects. [ITU-R BS.1770-5](https://www.itu.int/rec/R-REC-BS.1770-5-202311-I/en) · [EBU R 128](https://tech.ebu.ch/publications/r128/)
+- Decide JUCE distribution terms before any public binary. The pinned JUCE 8 framework has its own licence, separate from the MIT-licensed Steinberg VST3 SDK. Record the chosen path, notices, and any signing or installer decision. [JUCE 8 licence](https://juce.com/legal/juce-8-licence/) · [Steinberg VST3 licensing](https://steinbergmedia.github.io/vst3_dev_portal/pages/FAQ/Licensing.html)
+- Package only the VST3 bundle and required notices. Build from a clean checkout, hash the binary and archive, verify the archive contents, and install it in a clean test host before tagging the release candidate.

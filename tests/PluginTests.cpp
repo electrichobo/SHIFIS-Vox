@@ -20,8 +20,8 @@ void renderSpeech(shifis::Plugin& plugin, int argc, char** argv)
     const std::string profileText(argv[4]);
     size_t profileCharacters = 0;
     const int profile = std::stoi(profileText, &profileCharacters);
-    check(profileCharacters == profileText.size() && profile >= 0 && profile <= 4,
-          "Profile must be 0 (dry) or 1 to 4");
+    check(profileCharacters == profileText.size() && profile >= 0 && profile <= 7,
+          "Profile must be 0 (dry) or 1 to 7");
     if (profile == 0)
         plugin.writeValue("bypass", 1);
     else
@@ -142,6 +142,19 @@ void stateChecks(shifis::Plugin& plugin)
     check(plugin.restorePreset(legacy.getData(), legacy.getDataSize(), static_cast<int>(shifis::Stage::expander)),
           "Restore version-one stage preset");
     check(plugin.value("expandAttack") == 2.0f, "Legacy preset initializes new controls");
+
+    juce::MemoryOutputStream invalid;
+    invalid.writeInt(0x58564653);
+    invalid.writeInt(2);
+    invalid.writeInt(stage);
+    for (size_t index = 0; index < shifis::controls().size(); ++index) {
+        if (shifis::controls()[index].stage != shifis::Stage::input) continue;
+        invalid.writeInt(static_cast<int>(index));
+        invalid.writeFloat(shifis::controls()[index].id == "inputDb" ? 999.0f : 0.0f);
+    }
+    check(!plugin.restorePreset(invalid.getData(), invalid.getDataSize(), stage), "Reject out-of-range preset value");
+    check(plugin.value("inputDb") == -5 && plugin.value("inputOn") == 1,
+          "Rejected preset does not partially change input controls");
 }
 
 void gainCheck(shifis::Plugin& plugin)
@@ -170,11 +183,17 @@ void editorChecks(shifis::Plugin& plugin, const juce::File* snapshots)
     auto& stages = control<juce::ComboBox>(*editor, "Signal chain stage");
     auto& profiles = control<juce::ComboBox>(*editor, "Factory profile");
     check(stages.getNumItems() == static_cast<int>(shifis::Stage::count), "Signal chain covers all stages");
-    check(profiles.getNumItems() == 4, "Four factory profiles");
-    for (int profile = 1; profile <= 4; ++profile) {
+    check(profiles.getNumItems() == 7, "Seven factory profiles");
+    for (int profile = 1; profile <= 7; ++profile) {
         profiles.setSelectedId(profile, juce::sendNotificationSync);
         check(profiles.getSelectedId() == 0, "Factory selection acknowledges load");
         check(plugin.value("inputDb") == -5, "Factory selection preserves trim");
+    }
+    for (const auto [profile, cutoff] : {std::pair{5, 60.0f}, {6, 75.0f}, {7, 90.0f}}) {
+        profiles.setSelectedId(profile, juce::sendNotificationSync);
+        check(plugin.value("highHz") == cutoff && plugin.value("compOn") == 0
+              && plugin.value("correctOn") == 0 && plugin.value("noiseOn") == 0,
+              "Register start keeps optional processing off");
     }
 
     auto& bypass = control<juce::TextButton>(*editor, "Bypass all");
