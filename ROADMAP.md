@@ -18,6 +18,7 @@
 - [x] Verify the 0.1.3 editor, input-trim control, and recorded processing of a mono speech file in an isolated OBS 33.1 portable profile. [Results](VALIDATION.md#obs-013-retry)
 - [ ] Verify a true mono plug-in bus in OBS or Resolve, plus a stereo source, automation, and a bypassed export comparison in Resolve.
 - [x] Confirm 0.1.3 audio-state recall by recording immediately after OBS restart without opening the filter; the saved -12 dB trim remained active.
+- [x] Measure spectral-band content of the three provisional fixtures; flag the conversation preview's steep upper-band drops before listening.
 - [ ] Check the OBS filter selector's empty display after its long VST3 scan. The startup instance processed recalled audio, but manually selecting the plug-in again replaced it and reset trim.
 - [ ] Resume vMix scan, insert, recall, and render checks when the owner lifts the test pause. Use a blank scratch preset.
 
@@ -25,7 +26,7 @@
 
 Start this section after the feature set and host checks above are complete. The 0.1.1 randomized playback pack is exploratory material and is held until then. Use the [release-candidate playbook](PLAYBOOK.md#route-to-a-release-candidate) for acceptance checks.
 
-1. Review the three provisional fixtures for content and effective bandwidth. Add untreated-room recordings and timestamped natural plosives and sibilance to the ten established fixtures. Check the computer-mic fixture for device processing before using it to judge restoration. Keep source and derived hashes in the fixture manifest.
+1. Review the three provisional fixtures for spoken content and usable bandwidth. The spectral probe flagged steep upper-band drops in both conversation previews; listening review is still needed. Add untreated-room recordings and timestamped natural plosives and sibilance to the ten established fixtures. Check the computer-mic fixture for device processing before using it to judge restoration. Keep source and derived hashes in the fixture manifest.
 2. Render dry and all seven factory profiles in one batch, match playback loudness, and randomize identities.
 3. Have human listeners score intelligibility, low-end weight, consonant damage, pumping, and preference on identical passages.
 4. Change presets only for repeatable listening findings, then rerender the full batch.
