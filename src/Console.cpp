@@ -7,7 +7,7 @@ namespace shifis {
 namespace {
 
 const juce::Colour ink{0xfff3ebd9}, muted{0xffc8c0ad}, panel{0xff252c29}, recess{0xff131916},
-                   edge{0xff919b8b}, amber{0xffefb36d};
+                   edge{0xff919b8b}, amber{0xffefb36d}, face{0xff1d2420}, shadow{0xff0b100e};
 
 struct StageText { const char* name; const char* help; };
 constexpr std::array<StageText, static_cast<size_t>(Stage::count)> stages{{
@@ -71,10 +71,17 @@ public:
                               bool over, bool down) override
     {
         const auto bounds = button.getLocalBounds().toFloat().reduced(1.0f);
-        g.setColour(down ? base.brighter(0.3f) : over ? base.brighter(0.13f) : base);
-        g.fillRoundedRectangle(bounds, 4.0f);
+        g.setColour(shadow);
+        g.fillRoundedRectangle(bounds.translated(0.0f, 1.0f), 3.0f);
+        const auto top = down ? base.darker(0.18f) : over ? base.brighter(0.18f) : base.brighter(0.08f);
+        const auto bottom = down ? base.brighter(0.08f) : base.darker(0.18f);
+        g.setGradientFill(juce::ColourGradient(top, bounds.getX(), bounds.getY(),
+                                               bottom, bounds.getX(), bounds.getBottom(), false));
+        g.fillRoundedRectangle(bounds, 3.0f);
         g.setColour(button.hasKeyboardFocus(true) ? amber : edge);
-        g.drawRoundedRectangle(bounds, 4.0f, button.hasKeyboardFocus(true) ? 2.0f : 1.0f);
+        g.drawRoundedRectangle(bounds, 3.0f, button.hasKeyboardFocus(true) ? 2.0f : 1.0f);
+        g.setColour(down ? shadow : ink.withAlpha(0.20f));
+        g.drawHorizontalLine(juce::roundToInt(bounds.getY()) + 2, bounds.getX() + 5.0f, bounds.getRight() - 5.0f);
     }
 
     void drawComboBox(juce::Graphics& g, int width, int height, bool down,
@@ -104,22 +111,35 @@ public:
     void drawRotarySlider(juce::Graphics& g, int x, int y, int width, int height, float position,
                           float start, float end, juce::Slider& slider) override
     {
-        const float radius = std::min({width * 0.32f, height * 0.40f, 36.0f});
+        const float radius = std::min({width * 0.32f, height * 0.40f, 34.0f});
         const juce::Point<float> centre{static_cast<float>(x) + width * 0.5f, static_cast<float>(y) + height * 0.5f};
         for (int tick = 0; tick <= 10; ++tick) {
             const float angle = start + (end - start) * tick * 0.1f;
-            const auto point = centre.getPointOnCircumference(radius + 4.0f, angle);
-            g.setColour(edge);
-            g.drawLine({point, centre.getPointOnCircumference(radius + 8.0f, angle)}, 1.0f);
+            const bool major = tick == 0 || tick == 5 || tick == 10;
+            g.setColour(major ? ink : edge);
+            g.drawLine({centre.getPointOnCircumference(radius + 5.0f, angle),
+                        centre.getPointOnCircumference(radius + (major ? 11.0f : 8.0f), angle)},
+                       major ? 1.5f : 1.0f);
         }
-        const auto cap = juce::Rectangle<float>{radius * 2, radius * 2}.withCentre(centre);
-        g.setColour(juce::Colour{slider.isMouseOverOrDragging() ? 0xff404b43 : 0xff38443c});
+        const auto mount = juce::Rectangle<float>{radius * 2 + 6.0f, radius * 2 + 6.0f}.withCentre(centre);
+        g.setColour(shadow);
+        g.fillEllipse(mount.translated(0.0f, 2.0f));
+        g.setGradientFill(juce::ColourGradient(edge.brighter(0.18f), mount.getX(), mount.getY(),
+                                               face, mount.getRight(), mount.getBottom(), false));
+        g.fillEllipse(mount);
+        const auto cap = mount.reduced(4.0f);
+        g.setGradientFill(juce::ColourGradient(slider.isMouseOverOrDragging() ? juce::Colour{0xff58645a}
+                                               : juce::Colour{0xff48554b}, cap.getX(), cap.getY(),
+                                               juce::Colour{0xff263129}, cap.getRight(), cap.getBottom(), false));
         g.fillEllipse(cap);
         g.setColour(slider.hasKeyboardFocus(true) ? amber : edge);
         g.drawEllipse(cap, slider.hasKeyboardFocus(true) ? 2.0f : 1.0f);
-        g.setColour(ink);
-        g.drawLine({centre.getPointOnCircumference(radius * 0.50f, start + (end - start) * position),
-                    centre.getPointOnCircumference(radius * 0.87f, start + (end - start) * position)}, 3.0f);
+        const float angle = start + (end - start) * position;
+        g.setColour(amber);
+        g.drawLine({centre.getPointOnCircumference(radius * 0.38f, angle),
+                    centre.getPointOnCircumference(radius * 0.79f, angle)}, 3.0f);
+        g.setColour(shadow);
+        g.fillEllipse(juce::Rectangle<float>{5.0f, 5.0f}.withCentre(centre));
     }
 };
 
@@ -409,9 +429,12 @@ public:
 
     void paint(juce::Graphics& g) override
     {
-        g.fillAll(recess);
-        g.setColour(panel);
+        g.fillAll(face);
+        g.setGradientFill(juce::ColourGradient(panel.brighter(0.15f), 0.0f, 0.0f,
+                                               recess, 0.0f, 58.0f, false));
         g.fillRect(0, 0, getWidth(), 58);
+        g.setColour(edge.withAlpha(0.55f));
+        g.drawHorizontalLine(57, 0.0f, static_cast<float>(getWidth()));
         g.setColour(ink);
         g.setFont(juce::Font(juce::FontOptions(26.0f).withStyle("Bold")));
         g.drawText("SHIFIS-Vox", 20, 0, 180, 58, juce::Justification::centredLeft);
@@ -434,7 +457,25 @@ public:
                        static_cast<float>(chainLeft + 17), static_cast<float>(y + 5), 1.5f);
         }
         g.setColour(panel);
-        g.fillRect(264, 184, getWidth() - 284, getHeight() - 242);
+        const auto plate = juce::Rectangle<int>{264, 184, getWidth() - 284, getHeight() - 242};
+        g.fillRect(plate);
+        g.setColour(shadow);
+        g.drawRect(plate, 2);
+        g.setColour(edge.withAlpha(0.55f));
+        g.drawHorizontalLine(plate.getY() + 2, static_cast<float>(plate.getX() + 3),
+                             static_cast<float>(plate.getRight() - 3));
+        g.drawVerticalLine(plate.getX() + 2, static_cast<float>(plate.getY() + 3),
+                           static_cast<float>(plate.getBottom() - 3));
+        for (const auto point : {juce::Point<int>{plate.getX() + 9, plate.getY() + 9},
+                                 juce::Point<int>{plate.getRight() - 10, plate.getY() + 9},
+                                 juce::Point<int>{plate.getX() + 9, plate.getBottom() - 10},
+                                 juce::Point<int>{plate.getRight() - 10, plate.getBottom() - 10}}) {
+            g.setColour(shadow);
+            g.fillEllipse(static_cast<float>(point.x - 3), static_cast<float>(point.y - 3), 6.0f, 6.0f);
+            g.setColour(edge);
+            g.drawLine(static_cast<float>(point.x - 2), static_cast<float>(point.y + 1),
+                       static_cast<float>(point.x + 2), static_cast<float>(point.y - 1), 1.0f);
+        }
         if (selected >= 0 && selected != static_cast<int>(Stage::tonal)) {
             g.setColour(ink);
             g.setFont(juce::Font(juce::FontOptions(24.0f).withStyle("Bold")));
@@ -727,28 +768,35 @@ private:
                    bool input, bool enabled) const
     {
         auto header = bounds.removeFromTop(25);
-        g.setFont(15.0f);
+        g.setFont(juce::Font(juce::FontOptions(14.0f).withStyle("Bold")));
         g.setColour(ink);
         g.drawText(label, header, juce::Justification::centredLeft);
         const float display = input ? inDisplay : outDisplay;
         const auto db = juce::Decibels::gainToDecibels(display, -60.0f);
         auto rail = bounds.removeFromTop(21).toFloat();
-        g.setColour(panel);
+        g.setColour(shadow);
         g.fillRect(rail);
         const auto proportion = (juce::jlimit(-60.0f, 0.0f, db) + 60.0f) / 60.0f;
-        if (enabled) {
-            g.setColour(amber);
-            g.fillRect(rail.reduced(2).withWidth(rail.reduced(2).getWidth() * proportion));
+        const auto slots = rail.reduced(3.0f, 3.0f);
+        constexpr int segments = 30;
+        const float pitch = slots.getWidth() / segments;
+        for (int index = 0; index < segments; ++index) {
+            const auto block = juce::Rectangle<float>{slots.getX() + index * pitch, slots.getY(),
+                                                       std::max(1.0f, pitch - 2.0f), slots.getHeight()};
+            g.setColour(enabled && (index + 1) / static_cast<float>(segments) <= proportion
+                            ? (index >= 27 ? ink : amber) : panel.brighter(0.12f));
+            g.fillRect(block);
         }
         g.setColour(edge);
         g.drawRect(rail);
-        if (input) {
-            const auto target = rail.getX() + rail.getWidth() * 0.90f;
-            g.setColour(ink);
-            g.drawVerticalLine(juce::roundToInt(target), rail.getY(), rail.getBottom());
-            g.setFont(10.0f);
-            g.drawText("-6", juce::roundToInt(target) - 15, juce::roundToInt(rail.getBottom()), 30, 13,
-                       juce::Justification::centred);
+        g.setFont(10.0f);
+        for (const int mark : {-36, -24, -12, -6, 0}) {
+            const float at = rail.getX() + rail.getWidth() * (mark + 60.0f) / 60.0f;
+            g.setColour(mark == -6 && input ? ink : muted);
+            g.drawText(juce::String(mark), juce::roundToInt(at) - 13, juce::roundToInt(rail.getBottom()),
+                       26, 12, juce::Justification::centred);
+            if (mark == -6 && input)
+                g.drawVerticalLine(juce::roundToInt(at), rail.getY(), rail.getBottom());
         }
     }
 

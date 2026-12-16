@@ -39,6 +39,7 @@ The editor takes its cues from a broadcast control room. Energy 2, rhythm 2, mot
 - Matte green-black panels give long live sessions low glare. Amber discriminates meter readings and the selected EQ point against the neutral plate.
 - A pair of peak meters sits above an always-visible, numbered signal path. Each link shows its enabled or bypassed state; selecting one opens its controls beside the path. Global bypass makes the audio links read Paused while preserving each local setting. The loudness endpoint reads Metering when enabled.
 - Physical-style knobs and visible value fields support both quick changes and precise entries. The numbered EQ graph uses the same DSP response as the processor. Controls remain available for keyboard editing.
+- Knob rims, engraved ticks, segmented peak rails, and shallow switch bevels carry the hardware feel. Keep the effects restrained: numeric values, bypass words, and keyboard focus must remain easier to read than the decorative machining.
 - A plain text name identifies the product while the identity is in development. Meters animate in response to input.
 
 Use the requested ADHD, Humanizer, and Antislop skills when updating the docs and editor. Apply Antislop's design, interaction, and accessibility checks with evidence from an actual host before release.

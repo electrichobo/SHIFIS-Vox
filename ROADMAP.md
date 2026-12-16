@@ -5,6 +5,7 @@
 - [x] Research VST3 host support and document the intended order and starting values.
 - [x] Build a mono and linked-stereo chain with all requested stages and a native control-room editor.
 - [x] Replace the stage dropdown with an always-visible, numbered 15-link signal path and a settings panel for the selected link. Check every link at the minimum editor size.
+- [x] Give the editor a more physical control-room finish while keeping the chain readable at its 900 × 700 minimum.
 - [x] Add stage presets, full presets, factory profiles, and DAW state recall to the code.
 - [x] Add repeatable DSP checks and a timing probe.
 - [x] Verify native OBS scan, editor, stereo recording, and cross-version scene recall. [Results](VALIDATION.md#obs-studio-3310-beta1)

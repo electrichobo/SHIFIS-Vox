@@ -27,6 +27,8 @@ OBS Studio 33.1.0-beta1 passed scan, editor, stereo Media Source recording, and 
 3. Follow the numbered signal path from top to bottom. All 15 links stay visible, with **On**, **Bypassed**, or **Metering** shown on each row. Select a link to see its explanation and controls beside the path. Its **Active** switch bypasses that link while downstream settings stay intact. **Bypass all** pauses the audio processors without changing their individual settings. Tonal EQ supports ten points with bell and shelf shapes. Select a band to adjust it with the knobs or drag the numbered point.
 4. Save a stage or the whole chain to a local preset file. The host also stores plugin state with the project.
 
+The editor uses a restrained hardware treatment: segmented peak rails, engraved knob ticks, beveled switches, and a recessed settings plate. The numeric readouts and text states remain the source of truth; the hardware details do not change the audio path.
+
 ## What the alpha does
 
 The signal runs through input trim, declick, deplosive, high-pass, dehum, denoise, room-tail reduction, expander, corrective EQ, de-esser, compressor, ten-band tonal EQ, output trim, sample-peak limiter, and loudness metering.
