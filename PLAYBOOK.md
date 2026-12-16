@@ -66,6 +66,7 @@ Work through these gates in order. Record the result in [Validation](VALIDATION.
 
 - Use only scratch OBS profiles and scratch vMix or Resolve productions. Never save over an existing user project. Keep sample audio in ignored build folders.
 - In OBS 33.1 or later, vMix, and Resolve, check scan, native editor, mono and stereo audio, bypass, automation, stage and full presets, reopen and recall, and rendered output. Record host version and VST3 binary hash for every result.
+- Resolve 21.2 has a measured 1.0 track export with enabled and bypassed SHIFIS-Vox 0.1.3. A stereo output file from that track is expected because it feeds the stereo main bus. Keep stereo-source and automation checks open.
 - vMix testing is paused at the owner's request. Keep its host gate open and work the OBS, Resolve, sample, and package checks that do not depend on it.
 - Test 44.1, 48, and 96 kHz; 64 to 1,024 frame blocks; editor open and closed; and several simultaneous instances. Record average and worst callback duration, audio dropouts, and host-reported latency. The candidate keeps zero added samples unless a measured sound-quality benefit justifies a latency change.
 - Run the DSP and plugin suites and pluginval strictness 8 against the exact candidate bundle after the last source change.
