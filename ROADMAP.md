@@ -17,7 +17,8 @@
 - [x] Add repeatable EBU Tech 3341 tone and gating checks for the loudness meter at 44.1, 48, and 96 kHz where applicable.
 - [x] Verify the 0.1.3 editor, input-trim control, and recorded processing of a mono speech file in an isolated OBS 33.1 portable profile. [Results](VALIDATION.md#obs-013-retry)
 - [ ] Verify a true mono plug-in bus in OBS or Resolve, plus a stereo source, automation, and a bypassed export comparison in Resolve.
-- [ ] Resolve the OBS 0.1.3 reopen ambiguity: startup log initialized the saved VST3, but the filter selector appeared empty after a long scan, and manual reselection reset trim. Record a dry/wet pair immediately after startup without touching the filter.
+- [x] Confirm 0.1.3 audio-state recall by recording immediately after OBS restart without opening the filter; the saved -12 dB trim remained active.
+- [ ] Check the OBS filter selector's empty display after its long VST3 scan. The startup instance processed recalled audio, but manually selecting the plug-in again replaced it and reset trim.
 - [ ] Resume vMix scan, insert, recall, and render checks when the owner lifts the test pause. Use a blank scratch preset.
 
 ## 2. Bulk listening pass
