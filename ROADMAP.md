@@ -13,13 +13,14 @@
 - [x] Fix the limiter-enable transition that could pass an over-ceiling sample; add its regression.
 - [x] Discover, insert, open, play, render, and reopen the 0.1.3 effect in a Resolve 21.2 scratch project. Restore the original VST scan paths.
 - [x] Add two provisional, licensed conversation excerpts with source and derived hashes; run register and level-match checks without preference scoring.
+- [x] Add a provisional computer-microphone neutral-speech sequence with six original hashes and a reproducible assembly script; run mechanical render checks.
 - [ ] Verify sample-fed mono and editor interaction with the current candidate in OBS. Verify true mono and stereo source paths in Resolve, and scan, insert, recall, and render in a scratch vMix project. Live microphones follow the sample gate.
 
 ## 2. Bulk listening pass
 
 Start this section after the feature set and host checks above are complete. The 0.1.1 randomized playback pack is exploratory material and is held until then. Use the [release-candidate playbook](PLAYBOOK.md#route-to-a-release-candidate) for acceptance checks.
 
-1. Review the two provisional conversation excerpts for content and effective bandwidth. Add direct consumer-mic speech, untreated-room recordings, and timestamped natural plosives and sibilance to the ten established fixtures. Keep source and derived hashes in the fixture manifest.
+1. Review the three provisional fixtures for content and effective bandwidth. Add untreated-room recordings and timestamped natural plosives and sibilance to the ten established fixtures. Check the computer-mic fixture for device processing before using it to judge restoration. Keep source and derived hashes in the fixture manifest.
 2. Render dry and all seven factory profiles in one batch, match playback loudness, and randomize identities.
 3. Have human listeners score intelligibility, low-end weight, consonant damage, pumping, and preference on identical passages.
 4. Change presets only for repeatable listening findings, then rerender the full batch.

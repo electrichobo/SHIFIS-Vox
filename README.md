@@ -31,7 +31,7 @@ OBS Studio 33.1.0-beta1 passed scan, editor, stereo Media Source recording, and 
 
 The signal runs through input trim, declick, deplosive, high-pass, dehum, denoise, room-tail reduction, expander, corrective EQ, de-esser, compressor, ten-band tonal EQ, output trim, sample-peak limiter, and loudness metering.
 
-Sample validation now includes ten established speech fixtures and two provisional natural-conversation excerpts. The latter are licensed and hash-verified, with level-matched renders ready for content review and later listening. [Validation status](VALIDATION.md#provisional-conversation-samples)
+Sample validation now includes ten established speech fixtures, two provisional natural-conversation excerpts, and one provisional computer-microphone sequence. These additions are licensed and hash-verified, with level-matched renders ready for content review and later listening. [Validation status](VALIDATION.md#provisional-conversation-samples)
 
 The expander has attack and release controls, the dehum stage can notch one to three harmonics, and the limiter has a release control. The gain check only reads incoming peaks while it runs. It never stores audio or changes trim until you select **Apply trim**. Speaking pitch does not determine corrective EQ, de-essing, or compression, so the register starts leave those stages bypassed.
 
