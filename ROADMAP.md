@@ -14,6 +14,7 @@
 - [x] Discover, insert, open, play, render, and reopen the 0.1.3 effect in a Resolve 21.2 scratch project. Restore the original VST scan paths.
 - [x] Add two provisional, licensed conversation excerpts with source and derived hashes; run register and level-match checks without preference scoring.
 - [x] Add a provisional computer-microphone neutral-speech sequence with six original hashes and a reproducible assembly script; run mechanical render checks.
+- [x] Add repeatable EBU Tech 3341 tone and gating checks for the loudness meter at 44.1, 48, and 96 kHz where applicable.
 - [ ] Verify sample-fed mono and editor interaction with the current candidate in OBS. Verify true mono and stereo source paths in Resolve, and scan, insert, recall, and render in a scratch vMix project. Live microphones follow the sample gate.
 
 ## 2. Bulk listening pass
@@ -28,7 +29,7 @@ Start this section after the feature set and host checks above are complete. The
 
 ## 3. Prepare a release
 
-- Validate BS.1770 readings against published reference vectors. Measure inter-sample peaks. Evaluate an optional lookahead true-peak mode against an explicit latency budget.
+- Extend the partial EBU Tech 3341 tone checks to authentic programme vectors, maximum readings, loudness range, and full meter behavior. Measure inter-sample peaks. Evaluate an optional lookahead true-peak mode against an explicit latency budget.
 - Evaluate a loudness-matched comparison and a difference monitor for restoration after the bulk pass shows a need for either control.
 - Check keyboard and screen-reader workflows in each host, and verify high-DPI layouts and preset errors.
 - After sample approval, test live microphones, monitoring delay, and A/V sync without changing factory presets from one room.

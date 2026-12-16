@@ -6,6 +6,8 @@ The Release build and both CTest suites passed after adding three register start
 
 The 0.1.3 VST3 binary SHA-256 is `7a6bbf3941967dae82b8e1531cc782777b526803ed0739e3f0a97f99bd998be5`. The Windows x64 archive SHA-256 is `d1d65fac07fffe102fb6e69c6b88d46de4f5f3d3b709942b2d155ad59dd52860`.
 
+The DSP test suite now generates stereo 1 kHz references based on [EBU Tech 3341](https://tech.ebu.ch/docs/tech/tech3341.pdf), cases 1–5. It checks momentary, short-term, and integrated readings for cases 1–2 and integrated readings for the three gating/level-change cases, all within the published ±0.1 LU tolerance. Case 1 runs at 44.1, 48, and 96 kHz. The Release DSP test executable passed. This covers those generated tones only; authentic programme material, true-peak tests, loudness range, and the complete EBU Mode requirements remain open. The product still labels integrated loudness an estimate.
+
 ### Resolve 21.2 Studio scratch test
 
 The test used a new local project, `SHIFIS-Vox Host QA 2026-12-15`, and a new timeline with `clean-bdl.wav`. Existing projects were not opened. A temporary VST scan path to the 0.1.3 build made SHIFIS-Vox appear in Fairlight's VST Effects browser. The effect inserted in Audio 1 / Slot 1, and its native editor opened with the profile, stage, bypass, trim, and meter controls.

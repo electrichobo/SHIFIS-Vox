@@ -5,6 +5,7 @@
 #include <chrono>
 #include <cmath>
 #include <cstdint>
+#include <initializer_list>
 #include <iostream>
 #include <limits>
 #include <numbers>
@@ -296,6 +297,60 @@ void loudness()
           "identical stereo channels add 3.01 LU to the mono result");
 }
 
+struct MeterSegment {
+    double seconds;
+    double peakDb;
+};
+
+VoiceChain::MeterReading meterReference(int sampleRate, std::initializer_list<MeterSegment> segments)
+{
+    auto settings = neutral();
+    settings.meterEnabled = true;
+    VoiceChain chain;
+    chain.setSettings(settings);
+    chain.prepare(sampleRate);
+    std::array<float, 128> left{}, right{};
+    std::array<float*, 2> pointers{left.data(), right.data()};
+    int elapsed = 0;
+    for (const auto segment : segments) {
+        const auto frames = static_cast<int>(std::lround(segment.seconds * sampleRate));
+        const auto amplitude = std::pow(10.0, segment.peakDb / 20.0);
+        for (int start = 0; start < frames; start += 128) {
+            const auto count = std::min(128, frames - start);
+            for (int frame = 0; frame < count; ++frame) {
+                const auto phase = 2.0 * std::numbers::pi * 1000.0 * (elapsed + start + frame) / sampleRate;
+                left[frame] = right[frame] = static_cast<float>(amplitude * std::sin(phase));
+            }
+            chain.process(pointers.data(), 2, count);
+        }
+        elapsed += frames;
+    }
+    return chain.meters();
+}
+
+void ebuLoudnessReferences()
+{
+    for (const int sampleRate : {44100, 48000, 96000}) {
+        const auto reading = meterReference(sampleRate, {{20.0, -23.0}});
+        check(near(reading.momentaryLufs, -23.0f, 0.1f)
+              && near(reading.shortTermLufs, -23.0f, 0.1f)
+              && near(reading.integratedLufs, -23.0f, 0.1f),
+              "EBU Tech 3341 test 1 stereo tone at 44.1, 48, and 96 kHz");
+    }
+    const auto quiet = meterReference(rate, {{20.0, -33.0}});
+    check(near(quiet.momentaryLufs, -33.0f, 0.1f)
+          && near(quiet.shortTermLufs, -33.0f, 0.1f)
+          && near(quiet.integratedLufs, -33.0f, 0.1f),
+          "EBU Tech 3341 test 2 quiet stereo tone");
+    check(near(meterReference(rate, {{10.0, -36.0}, {60.0, -23.0}, {10.0, -36.0}}).integratedLufs,
+               -23.0f, 0.1f), "EBU Tech 3341 test 3 relative gate");
+    check(near(meterReference(rate, {{10.0, -72.0}, {10.0, -36.0}, {60.0, -23.0},
+                                     {10.0, -36.0}, {10.0, -72.0}}).integratedLufs,
+               -23.0f, 0.1f), "EBU Tech 3341 test 4 absolute and relative gates");
+    check(near(meterReference(rate, {{20.0, -26.0}, {20.1, -20.0}, {20.0, -26.0}}).integratedLufs,
+               -23.0f, 0.1f), "EBU Tech 3341 test 5 changing level");
+}
+
 void benchmark(std::string_view label, const VoiceChain::Settings& settings)
 {
     constexpr int duration = 20;
@@ -358,6 +413,7 @@ int main(int argc, char* argv[])
     blockIndependenceAndFiniteOutput();
     restoration();
     loudness();
+    ebuLoudnessReferences();
     if (failures > 0)
         return 1;
 
