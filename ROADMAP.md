@@ -16,8 +16,9 @@
 - [x] Add a provisional computer-microphone neutral-speech sequence with six original hashes and a reproducible assembly script; run mechanical render checks.
 - [x] Add repeatable EBU Tech 3341 tone and gating checks for the loudness meter at 44.1, 48, and 96 kHz where applicable.
 - [x] Verify the 0.1.3 editor, input-trim control, and recorded processing of a mono speech file in an isolated OBS 33.1 portable profile. [Results](VALIDATION.md#obs-013-retry)
-- [ ] Verify a true mono plug-in bus in OBS or Resolve, plus a stereo source, automation, and a bypassed export comparison in Resolve.
+- [ ] Verify a true mono plug-in bus in OBS or Resolve, plus a stereo source and automation in Resolve.
 - [x] Confirm 0.1.3 audio-state recall by recording immediately after OBS restart without opening the filter; the saved -12 dB trim remained active.
+- [x] Compare enabled and bypassed 0.1.3 Resolve exports in a separate scratch copy; six speech windows differed by 12.04 to 12.30 dB with -12 dB input trim.
 - [x] Measure spectral-band content of the three provisional fixtures; flag the conversation preview's steep upper-band drops before listening.
 - [ ] Check the OBS filter selector's empty display after its long VST3 scan. The startup instance processed recalled audio, but manually selecting the plug-in again replaced it and reset trim.
 - [ ] Resume vMix scan, insert, recall, and render checks when the owner lifts the test pause. Use a blank scratch preset.
