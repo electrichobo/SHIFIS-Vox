@@ -27,6 +27,10 @@ constexpr std::array<StageText, static_cast<size_t>(Stage::count)> stages{{
     {"Limiter", "Catches peaks at the sample ceiling. Leave headroom for inter-sample peaks."},
     {"Loudness", "Reads momentary and short-term loudness. Speak to fill the meter windows."}
 }};
+constexpr std::array<const char*, static_cast<size_t>(Stage::count)> stageEnableIds{{
+    "inputOn", "clickOn", "plosiveOn", "highOn", "humOn", "noiseOn", "roomOn",
+    "expandOn", "correctOn", "essOn", "compOn", "toneOn", "outputOn", "limitOn", "meterOn"
+}};
 
 using SliderLink = juce::AudioProcessorValueTreeState::SliderAttachment;
 using ButtonLink = juce::AudioProcessorValueTreeState::ButtonAttachment;
@@ -256,14 +260,22 @@ public:
         setLookAndFeel(&appearance);
         setTitle("SHIFIS-Vox voice processor");
         setResizable(true, true);
-        setResizeLimits(745, 540, 1280, 920);
+        setResizeLimits(900, 700, 1400, 1000);
 
-        addAndMakeVisible(stage);
-        stage.setTitle("Signal chain stage");
+        addChildComponent(stage);
+        stage.setTitle("Selected signal chain stage");
         for (size_t index = 0; index < stages.size(); ++index)
             stage.addItem(stages[index].name, static_cast<int>(index) + 1);
         stage.setSelectedId(1, juce::dontSendNotification);
         stage.onChange = [this] { refreshControls(); };
+        for (size_t index = 0; index < stageButtons.size(); ++index) {
+            auto& button = stageButtons[index];
+            setupButton(button, stages[index].name, [this, index] {
+                stage.setSelectedId(static_cast<int>(index) + 1, juce::sendNotificationSync);
+            });
+            button.setClickingTogglesState(false);
+            button.setDescription(stages[index].help);
+        }
 
         addAndMakeVisible(factory);
         factory.setTitle("Factory profile");
@@ -287,6 +299,7 @@ public:
         setupButton(bypass, "Bypass all", {});
         bypass.setClickingTogglesState(true);
         bypassLink = std::make_unique<ButtonLink>(plugin.parameters, "bypass", bypass);
+        bypass.onStateChange = [this] { refreshStageButtons(); repaint(20, 142, 226, 25); };
         setupButton(saveChain, "Save chain", [this] { choosePreset(true, -1); });
         setupButton(loadChain, "Load chain", [this] { choosePreset(false, -1); });
         setupButton(saveStage, "Save stage", [this] { choosePreset(true, stage.getSelectedItemIndex()); });
@@ -317,6 +330,7 @@ public:
             const auto on = stageSwitch.getToggleState();
             if (stageSwitch.getButtonText() != (on ? "Active" : "Bypassed"))
                 stageSwitch.setButtonText(on ? "Active" : "Bypassed");
+            refreshStageButtons();
         };
 
         addChildComponent(equalizer);
@@ -356,7 +370,7 @@ public:
         help.setMinimumHorizontalScale(1.0f);
         addAndMakeVisible(status);
         status.setColour(juce::Label::textColourId, muted);
-        status.setText("Select a stage or load a factory profile.", juce::dontSendNotification);
+        status.setText("Select a link to inspect its settings. Bypassed links keep their settings.", juce::dontSendNotification);
         constexpr const char* meterTitles[]{"Input peak", "Output peak", "Momentary loudness",
                                            "Short-term loudness", "Integrated loudness estimate"};
         for (size_t index = 0; index < meterValues.size(); ++index) {
@@ -368,19 +382,21 @@ public:
             label.setText("Waiting for signal", juce::dontSendNotification);
             addAndMakeVisible(label);
         }
-        setSize(850, 575);
+        setSize(1000, 760);
         refreshControls();
 
-        constexpr int firstKnob = 12;
-        const std::array<juce::Component*, 11> tabStops{&factory, &saveChain, &loadChain, &bypass, &stage,
-            &stageSwitch, &saveStage, &loadStage, &bands, &bandSwitch, &shape};
-        for (size_t index = 0; index < tabStops.size(); ++index)
-            tabStops[index]->setExplicitFocusOrder(static_cast<int>(index) + 1);
+        int focus = 1;
+        for (auto* control : std::array<juce::Component*, 4>{&factory, &saveChain, &loadChain, &bypass})
+            control->setExplicitFocusOrder(focus++);
+        for (auto& button : stageButtons) button.setExplicitFocusOrder(focus++);
+        for (auto* control : std::array<juce::Component*, 6>{&stageSwitch, &saveStage, &loadStage,
+                                                              &bands, &bandSwitch, &shape})
+            control->setExplicitFocusOrder(focus++);
         for (size_t index = 0; index < knobs.size(); ++index)
-            knobs[index].setExplicitFocusOrder(firstKnob + static_cast<int>(index));
-        resetReading.setExplicitFocusOrder(firstKnob + static_cast<int>(knobs.size()));
-        checkGain.setExplicitFocusOrder(firstKnob + static_cast<int>(knobs.size()) + 1);
-        applyGain.setExplicitFocusOrder(firstKnob + static_cast<int>(knobs.size()) + 2);
+            knobs[index].setExplicitFocusOrder(focus++);
+        resetReading.setExplicitFocusOrder(focus++);
+        checkGain.setExplicitFocusOrder(focus++);
+        applyGain.setExplicitFocusOrder(focus++);
         startTimerHz(18);
     }
 
@@ -406,19 +422,30 @@ public:
         drawMeter(g, {28 + half, 72, half, 56}, "Output peak", false, meterOn);
 
         const auto selected = stage.getSelectedItemIndex();
+        const int chainLeft = 20, chainTop = 173, chainWidth = 226, rowHeight = 31;
+        g.setColour(muted);
+        g.setFont(juce::Font(juce::FontOptions(15.0f).withStyle("Bold")));
+        g.drawText(plugin.value("bypass") > 0.5f ? "SIGNAL PATH / BYPASSED" : "SIGNAL PATH / TOP DOWN",
+                   chainLeft, 142, chainWidth, 25, juce::Justification::centredLeft);
+        for (size_t index = 0; index + 1 < stages.size(); ++index) {
+            const int y = chainTop + static_cast<int>(index) * rowHeight + 26;
+            g.setColour(edge);
+            g.drawLine(static_cast<float>(chainLeft + 17), static_cast<float>(y),
+                       static_cast<float>(chainLeft + 17), static_cast<float>(y + 5), 1.5f);
+        }
         g.setColour(panel);
-        g.fillRect(20, 184, getWidth() - 40, getHeight() - 242);
+        g.fillRect(264, 184, getWidth() - 284, getHeight() - 242);
         if (selected >= 0 && selected != static_cast<int>(Stage::tonal)) {
             g.setColour(ink);
             g.setFont(juce::Font(juce::FontOptions(24.0f).withStyle("Bold")));
-            g.drawText(stages[static_cast<size_t>(selected)].name, 37, 194, getWidth() - 74, 42,
+            g.drawText(stages[static_cast<size_t>(selected)].name, 280, 194, getWidth() - 314, 42,
                        juce::Justification::centredLeft);
         }
         if (selected == static_cast<int>(Stage::meter)) {
-            const auto cell = (getWidth() - 100) / 3;
-            drawLoudness(g, {40, 281, cell, 104}, "Momentary");
-            drawLoudness(g, {50 + cell, 281, cell, 104}, "Short-term");
-            drawLoudness(g, {60 + cell * 2, 281, cell, 104}, "Integrated estimate");
+            const auto cell = (getWidth() - 340) / 3;
+            drawLoudness(g, {280, 340, cell, 104}, "Momentary");
+            drawLoudness(g, {290 + cell, 340, cell, 104}, "Short-term");
+            drawLoudness(g, {300 + cell * 2, 340, cell, 104}, "Integrated estimate");
         }
         if (selected == static_cast<int>(Stage::input)) {
             g.setColour(muted);
@@ -426,8 +453,8 @@ public:
             const auto raw = juce::Decibels::gainToDecibels(plugin.rawPeak.load(), -90.0f);
             const auto reading = raw <= -89.0f ? juce::String("No signal")
                 : juce::String(raw, 1) + " dBFS" + (raw >= 0 ? "  CLIP" : "");
-            g.drawText("Before trim  " + reading, 40, 466,
-                       getWidth() - 80, 24, juce::Justification::centredLeft);
+            g.drawText("Before trim  " + reading, 280, 496,
+                       getWidth() - 314, 24, juce::Justification::centredLeft);
         }
 
         const auto reduction = [this, selected]() -> std::optional<float> {
@@ -440,8 +467,8 @@ public:
         if (reduction) {
             g.setColour(muted);
             g.setFont(15.0f);
-            g.drawText("Gain reduction  " + juce::String(*reduction, 1) + " dB", 40, getHeight() - 117,
-                       getWidth() - 80, 28, juce::Justification::centredLeft);
+            g.drawText("Gain reduction  " + juce::String(*reduction, 1) + " dB", 280, getHeight() - 117,
+                       getWidth() - 314, 28, juce::Justification::centredLeft);
         }
     }
 
@@ -449,11 +476,11 @@ public:
     {
         const auto width = getWidth();
         const int half = (width - 48) / 2;
-        const int cellWidth = (width - 100) / 3;
         meterValues[0].setBounds(20 + half - 160, 72, 160, 25);
         meterValues[1].setBounds(28 + half * 2 - 160, 72, 160, 25);
+        const int loudnessCell = (width - 340) / 3;
         for (int index = 0; index < 3; ++index)
-            meterValues[static_cast<size_t>(index + 2)].setBounds(40 + index * (cellWidth + 10), 316, cellWidth, 69);
+            meterValues[static_cast<size_t>(index + 2)].setBounds(280 + index * (loudnessCell + 10), 375, loudnessCell, 69);
         auto top = juce::Rectangle<int>{210, 10, width - 230, 38};
         bypass.setBounds(top.removeFromRight(92));
         top.removeFromRight(7);
@@ -463,30 +490,31 @@ public:
         top.removeFromRight(7);
         factory.setBounds(top);
 
-        stage.setBounds(20, 139, 220, 37);
-        stageSwitch.setBounds(249, 139, 105, 37);
+        for (size_t index = 0; index < stageButtons.size(); ++index)
+            stageButtons[index].setBounds(20, 173 + static_cast<int>(index) * 31, 226, 27);
+        stageSwitch.setBounds(280, 139, 105, 37);
         loadStage.setBounds(width - 130, 139, 110, 37);
         saveStage.setBounds(width - 249, 139, 110, 37);
         status.setBounds(20, getHeight() - 46, width - 40, 30);
-        resetReading.setBounds(40, 398, 140, 38);
-        checkGain.setBounds(40, 427, 135, 38);
-        applyGain.setBounds(185, 427, 135, 38);
-        gainReading.setBounds(335, 427, width - 375, 38);
+        resetReading.setBounds(280, 460, 140, 38);
+        checkGain.setBounds(280, 548, 135, 38);
+        applyGain.setBounds(425, 548, 135, 38);
+        gainReading.setBounds(575, 548, width - 610, 38);
         const bool tonal = stage.getSelectedItemIndex() == static_cast<int>(Stage::tonal);
-        help.setBounds(36, tonal ? 189 : 239, width - 72, 30);
+        help.setBounds(280, tonal ? 189 : 239, width - 314, 50);
 
-        int y = 282;
-        auto controlsWidth = width - 72;
-        auto controlsX = 36;
+        int y = 318;
+        auto controlsWidth = width - 314;
+        auto controlsX = 280;
         if (tonal) {
-            const auto graphHeight = (getHeight() - 540) / 2 + 116;
-            equalizer.setBounds(36, 222, width - 72, graphHeight);
-            y = 229 + graphHeight;
-            bands.setBounds(36, y + 4, 122, 33);
-            bandSwitch.setBounds(36, y + 43, 122, 33);
-            shape.setBounds(36, y + 82, 122, 33);
-            controlsX = 175;
-            controlsWidth = width - 211;
+            const auto graphHeight = (getHeight() - 700) / 2 + 150;
+            equalizer.setBounds(280, 247, width - 314, graphHeight);
+            y = 255 + graphHeight;
+            bands.setBounds(280, y + 4, 122, 33);
+            bandSwitch.setBounds(280, y + 43, 122, 33);
+            shape.setBounds(280, y + 82, 122, 33);
+            controlsX = 419;
+            controlsWidth = width - 453;
         }
 
         int count = 0;
@@ -503,6 +531,7 @@ private:
     Plugin& plugin;
     ConsoleLook appearance;
     juce::ComboBox stage, factory, bands, shape;
+    std::array<juce::TextButton, static_cast<size_t>(Stage::count)> stageButtons;
     juce::TextButton bypass, saveChain, loadChain, saveStage, loadStage, stageSwitch, bandSwitch, resetReading, checkGain, applyGain;
     juce::Label help, status, gainReading;
     std::array<juce::Label, 5> meterValues;
@@ -544,6 +573,7 @@ private:
         stageSwitch.setTitle(juce::String(stages[static_cast<size_t>(indexValue)].name) + " enabled");
         bandSwitch.setTitle("Selected band enabled");
         help.setText(stages[static_cast<size_t>(indexValue)].help, juce::dontSendNotification);
+        refreshStageButtons();
         bands.setVisible(tonal);
         equalizer.setVisible(tonal);
         shape.setVisible(tonal);
@@ -581,6 +611,25 @@ private:
         resized();
         if (tonal) equalizer.refresh();
         repaint();
+    }
+
+    void refreshStageButtons()
+    {
+        const bool wholeChainBypassed = plugin.value("bypass") > 0.5f;
+        for (size_t index = 0; index < stageButtons.size(); ++index) {
+            const bool on = plugin.value(stageEnableIds[index]) > 0.5f;
+            auto& button = stageButtons[index];
+            const auto number = juce::String(static_cast<int>(index) + 1).paddedLeft('0', 2);
+            const auto state = !on ? "Bypassed" : index == static_cast<size_t>(Stage::meter) ? "Metering"
+                               : wholeChainBypassed ? "Paused" : "On";
+            const auto label = number + "  " + stages[index].name + "  ·  " + state;
+            if (button.getButtonText() != label) {
+                button.setButtonText(label);
+                button.setTitle("Stage " + number + ", " + stages[index].name + ", " + state);
+            }
+            const bool selected = static_cast<int>(index) == stage.getSelectedItemIndex();
+            if (button.getToggleState() != selected) button.setToggleState(selected, juce::dontSendNotification);
+        }
     }
 
     void choosePreset(bool save, int scope)
@@ -624,6 +673,8 @@ private:
 
     void timerCallback() override
     {
+        refreshStageButtons();
+        repaint(20, 142, 226, 25);
         if (stage.getSelectedItemIndex() == static_cast<int>(Stage::input)) {
             const auto check = plugin.gainCheckState.load(std::memory_order_acquire);
             const auto suggestion = plugin.suggestedInputDb();

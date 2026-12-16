@@ -180,7 +180,7 @@ void gainCheck(shifis::Plugin& plugin)
 void editorChecks(shifis::Plugin& plugin, const juce::File* snapshots)
 {
     std::unique_ptr<juce::AudioProcessorEditor> editor(plugin.createEditor());
-    auto& stages = control<juce::ComboBox>(*editor, "Signal chain stage");
+    auto& stages = control<juce::ComboBox>(*editor, "Selected signal chain stage");
     auto& profiles = control<juce::ComboBox>(*editor, "Factory profile");
     check(stages.getNumItems() == static_cast<int>(shifis::Stage::count), "Signal chain covers all stages");
     check(profiles.getNumItems() == 7, "Seven factory profiles");
@@ -209,8 +209,22 @@ void editorChecks(shifis::Plugin& plugin, const juce::File* snapshots)
             footer = label->getBounds();
     check(!footer.isEmpty(), "Visible preset status");
 
-    editor->setSize(745, 540);
+    editor->setSize(900, 700);
+    const auto linkFor = [&](int number) -> juce::TextButton* {
+        const auto prefix = "Stage " + juce::String(number).paddedLeft('0', 2) + ", ";
+        for (auto* child : editor->getChildren())
+            if (auto* button = dynamic_cast<juce::TextButton*>(child);
+                button && button->getTitle().startsWith(prefix))
+                return button;
+        return nullptr;
+    };
     for (int stage = 1; stage <= stages.getNumItems(); ++stage) {
+        auto* link = linkFor(stage);
+        check(link && link->isVisible() && editor->getLocalBounds().contains(link->getBounds()),
+              "Every signal path link is visible at minimum size");
+        check(link->onClick != nullptr, "Signal path link has a selection action");
+        link->onClick();
+        check(stages.getSelectedId() == stage && link->getToggleState(), "Signal path link selects its settings");
         stages.setSelectedId(stage, juce::sendNotificationSync);
         auto& active = control<juce::TextButton>(*editor, stages.getText() + " enabled");
         const auto wasOn = active.getToggleState();
@@ -224,7 +238,7 @@ void editorChecks(shifis::Plugin& plugin, const juce::File* snapshots)
         for (auto* child : editor->getChildren()) {
             if (auto* slider = dynamic_cast<juce::Slider*>(child); slider && slider->isVisible()) {
                 check(editor->getLocalBounds().contains(slider->getBounds()), "Visible slider fits editor");
-                check(slider->getBottom() < 494, "Visible slider clears status line at minimum dimensions");
+                check(slider->getBottom() < 654, "Visible slider clears status line at minimum dimensions");
                 const auto previous = slider->getValue();
                 const auto key = previous >= slider->getMaximum() ? juce::KeyPress::leftKey : juce::KeyPress::rightKey;
                 const auto handled = static_cast<juce::Component&>(*slider).keyPressed(juce::KeyPress(key));
@@ -233,6 +247,18 @@ void editorChecks(shifis::Plugin& plugin, const juce::File* snapshots)
             }
         }
     }
+
+    plugin.writeValue("highOn", 0.0f);
+    plugin.writeValue("humOn", 1.0f);
+    stages.setSelectedId(1, juce::sendNotificationSync);
+    check(linkFor(4)->getButtonText().contains("Bypassed") && linkFor(5)->getButtonText().contains("On"),
+          "Upstream bypass leaves downstream enabled and visible");
+    bypass.setToggleState(true, juce::sendNotificationSync);
+    stages.setSelectedId(2, juce::sendNotificationSync);
+    check(linkFor(4)->getButtonText().contains("Bypassed") && linkFor(5)->getButtonText().contains("Paused"),
+          "Whole-chain bypass shows the effective state without losing local settings");
+    if (snapshots) saveImage(*editor, *snapshots, "chain-bypassed.png");
+    bypass.setToggleState(false, juce::sendNotificationSync);
 
     stages.setSelectedId(tonal, juce::sendNotificationSync);
     auto& bands = control<juce::ComboBox>(*editor, "Tonal EQ band");

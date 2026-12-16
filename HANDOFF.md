@@ -20,7 +20,7 @@
 
 - Release build and both CTest suites passed. The editor checks exercised all 15 stage toggles, the global bypass, four factory selections, keyboard slider changes, ten EQ-band selectors, shape and gain changes, and host, stage, and chain preset round trips. The native save and open dialogs still need a manual host pass.
 - Tracktion pluginval 1.0.4 passed at strictness 8. It scanned the VST3, opened its editor during audio, exercised automation and state recall, and confirmed zero reported samples of latency. It processed 44.1, 48, and 96 kHz at block sizes from 64 to 1,024 samples.
-- Input and tonal EQ screenshots at the 745 × 540 minimum fit their controls and status line. Calculated default text contrast was at least 7.89:1 for the main labels and button text. The base rotary edge on its cap measured 3.53:1. Screen-reader behavior depends on the host and remains open.
+- The earlier 0.1.3 dropdown editor fit at 745 × 540. The current source replaces it with a 15-link signal path and a 900 × 700 minimum; local Input and Tonal EQ snapshots fit. Host resizing, keyboard focus, and screen-reader behavior for this layout remain open. The prior calculated contrast results apply to the shared palette, not a new host inspection.
 - The Release DSP benchmark processed 20 seconds of synthetic stereo at 48 kHz with 128-frame blocks in about 36 ms with defaults and 246 ms with every stage and all ten EQ bands active. These timings exclude the host, editor, and device driver.
 
 ## 0.1.1 milestone
@@ -39,6 +39,8 @@
 - The exact 0.1.2 bundle initialized and recorded in the isolated portable OBS 33.1.0-beta1 profile. Dry and filtered stereo AAC tracks decoded. Five speech windows were 12.71 to 12.87 dB apart with the scene's -12.6 dB input trim. The hidden-window run did not inspect editor controls.
 
 ## Open verification
+
+The current source has an always-visible, numbered signal path. Each row shows its own On, Bypassed, or Metering state; global bypass shows audio links as Paused without changing the local settings. Selecting a row reveals its explanation, toggle, presets, and controls in the same editor. The Release plugin control check passed at 900 × 700 and confirmed all 15 links remain visible, an upstream bypass leaves a downstream link On, and global bypass changes its effective label to Paused. Local Input and Tonal EQ snapshots were inspected. This UI change is not in the 0.1.3 archive or the earlier OBS and Resolve host results; rebuild and repeat host checks before treating it as verified there.
 
 The 0.1.3 candidate adds low, middle, and high register starts at 60, 75, and 90 Hz. Its 40-render sample probe, both CTest suites, and pluginval strictness 8 passed. The limiter-enable transition now respects the sample ceiling. The local archive is `build-release/SHIFIS-Vox-0.1.3-Windows-x64.zip`; VST3 SHA-256 is `7a6bbf3941967dae82b8e1531cc782777b526803ed0739e3f0a97f99bd998be5`. See [Validation](VALIDATION.md#013-sample-gate). The candidate has not had human preference scoring.
 

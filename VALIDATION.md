@@ -8,6 +8,12 @@ The 0.1.3 VST3 binary SHA-256 is `7a6bbf3941967dae82b8e1531cc782777b526803ed0739
 
 The DSP test suite now generates stereo 1 kHz references based on [EBU Tech 3341](https://tech.ebu.ch/docs/tech/tech3341.pdf), cases 1–5. It checks momentary, short-term, and integrated readings for cases 1–2 and integrated readings for the three gating/level-change cases, all within the published ±0.1 LU tolerance. Case 1 runs at 44.1, 48, and 96 kHz. The Release DSP test executable passed. This covers those generated tones only; authentic programme material, true-peak tests, loudness range, and the complete EBU Mode requirements remain open. The product still labels integrated loudness an estimate.
 
+### Always-visible signal path editor
+
+The current source replaces the stage dropdown with a numbered, top-down path of all 15 links. Each row gives its local On or Bypassed state; the enabled loudness endpoint says Metering. With global bypass active, enabled audio links say Paused and locally bypassed links keep their Bypassed label. Selecting a row opens its help, switch, presets, and controls in the same editor. No audio callback or parameter layout changed.
+
+The Windows x64 Release build and both CTest suites passed. The rebuilt VST3 binary SHA-256 is `da43d9a41bd49a5acb8a7622277348750a27a3a9a142cf78533b0f64a4c145d3`. The editor check found every row inside the 900 × 700 minimum bounds, selected each row, toggled every stage, and checked that bypassing High-pass left Dehum marked On. It also checked the global Paused label without changing those local settings. Input, Tonal EQ, and whole-chain bypass snapshots at the minimum size were inspected; they retained their controls and status line. The stage button text measured 12.03:1 against its panel, selected button text 9.62:1 against amber, and path edges 6.17:1 against the background. This is local editor evidence. OBS and Resolve have not yet loaded this rebuilt UI, and the previous 0.1.3 package still contains the dropdown editor.
+
 ### Resolve 21.2 Studio scratch test
 
 The test used a new local project, `SHIFIS-Vox Host QA 2026-12-15`, and a new timeline with `clean-bdl.wav`. Existing user projects were not opened. A temporary VST scan path to the 0.1.3 build made SHIFIS-Vox appear in Fairlight's VST Effects browser. The effect inserted in Audio 1 / Slot 1, and its native editor opened with the profile, stage, bypass, trim, and meter controls.

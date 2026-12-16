@@ -24,7 +24,7 @@ OBS Studio 33.1.0-beta1 passed scan, editor, stereo Media Source recording, and 
 
 1. Load **Close-mic studio** for a quiet room, or **Live broadcast** for gentle control between phrases. **Clean starting point** leaves the sound mostly untouched. **Room noise cleanup** enables steady-noise reduction. The **Low**, **Middle**, and **High register start** profiles use 60, 75, and 90 Hz high-pass cutoffs with optional processing off. If unsure, start with Middle; adjust by what the recording needs.
 2. Speak at your loudest expected level. On **Input**, run **Check gain** for five seconds, then select **Apply trim** if its suggestion is valid. If the incoming signal clips, lower interface gain first. You can also set trim manually using the -6 dBFS meter marker. Factory profiles preserve the input trim.
-3. Select a stage to read its help and make corrections. Each stage has its own bypass. Tonal EQ supports ten points with bell and shelf shapes. Select a band to adjust it with the knobs or drag the numbered point.
+3. Follow the numbered signal path from top to bottom. All 15 links stay visible, with **On**, **Bypassed**, or **Metering** shown on each row. Select a link to see its explanation and controls beside the path. Its **Active** switch bypasses that link while downstream settings stay intact. **Bypass all** pauses the audio processors without changing their individual settings. Tonal EQ supports ten points with bell and shelf shapes. Select a band to adjust it with the knobs or drag the numbered point.
 4. Save a stage or the whole chain to a local preset file. The host also stores plugin state with the project.
 
 ## What the alpha does

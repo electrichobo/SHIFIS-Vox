@@ -4,6 +4,7 @@
 
 - [x] Research VST3 host support and document the intended order and starting values.
 - [x] Build a mono and linked-stereo chain with all requested stages and a native control-room editor.
+- [x] Replace the stage dropdown with an always-visible, numbered 15-link signal path and a settings panel for the selected link. Check every link at the minimum editor size.
 - [x] Add stage presets, full presets, factory profiles, and DAW state recall to the code.
 - [x] Add repeatable DSP checks and a timing probe.
 - [x] Verify native OBS scan, editor, stereo recording, and cross-version scene recall. [Results](VALIDATION.md#obs-studio-3310-beta1)
@@ -23,6 +24,7 @@
 - [x] Compare enabled and bypassed 0.1.3 Resolve exports in a separate scratch copy; six speech windows differed by 12.04 to 12.30 dB with -12 dB input trim.
 - [x] Measure spectral-band content of the three provisional fixtures; flag the conversation preview's steep upper-band drops before listening.
 - [ ] Check the OBS filter selector's empty display after its long VST3 scan. The startup instance processed recalled audio, but manually selecting the plug-in again replaced it and reset trim.
+- [ ] Inspect the new signal-path editor in OBS and Resolve, including keyboard focus, host state recall, and resizing. The previous 0.1.3 host results use the earlier dropdown editor.
 - [ ] Resume vMix scan, insert, recall, and render checks when the owner lifts the test pause. Use a blank scratch preset.
 
 ## 2. Bulk listening pass
