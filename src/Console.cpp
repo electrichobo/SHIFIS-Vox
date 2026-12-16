@@ -7,7 +7,8 @@ namespace shifis {
 namespace {
 
 const juce::Colour ink{0xfff3ebd9}, muted{0xffc8c0ad}, panel{0xff252c29}, recess{0xff131916},
-                   edge{0xff919b8b}, amber{0xffefb36d}, face{0xff1d2420}, shadow{0xff0b100e};
+                   edge{0xff919b8b}, amber{0xffefb36d}, face{0xff1d2420}, shadow{0xff0b100e},
+                   backdrop{0xff192431};
 
 struct StageText { const char* name; const char* help; };
 constexpr std::array<StageText, static_cast<size_t>(Stage::count)> stages{{
@@ -429,7 +430,7 @@ public:
 
     void paint(juce::Graphics& g) override
     {
-        g.fillAll(face);
+        g.fillAll(backdrop);
         g.setGradientFill(juce::ColourGradient(panel.brighter(0.15f), 0.0f, 0.0f,
                                                recess, 0.0f, 58.0f, false));
         g.fillRect(0, 0, getWidth(), 58);

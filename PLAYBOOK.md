@@ -36,7 +36,7 @@ Each role assigns responsibility for a review or a change. Spawn scoped agents w
 
 The editor takes its cues from a broadcast control room. Energy 2, rhythm 2, motion 1.
 
-- Matte green-black panels give long live sessions low glare. Amber discriminates meter readings and the selected EQ point against the neutral plate.
+- A dark slate-blue backdrop separates the signal path from the matte green-black control surfaces. Amber marks meter readings and the selected EQ point. Keep the background quiet enough for long live sessions.
 - A pair of peak meters sits above an always-visible, numbered signal path. Each link shows its enabled or bypassed state; selecting one opens its controls beside the path. Global bypass makes the audio links read Paused while preserving each local setting. The loudness endpoint reads Metering when enabled.
 - Physical-style knobs and visible value fields support both quick changes and precise entries. The numbered EQ graph uses the same DSP response as the processor. Controls remain available for keyboard editing.
 - Knob rims, engraved ticks, segmented peak rails, and shallow switch bevels carry the hardware feel. Keep the effects restrained: numeric values, bypass words, and keyboard focus must remain easier to read than the decorative machining.
