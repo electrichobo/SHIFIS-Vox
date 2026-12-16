@@ -29,6 +29,8 @@ OBS Studio 33.1.0-beta1 passed scan, editor, stereo Media Source recording, and 
 
 The editor sets its green-black controls and recessed settings plate against a dark slate-blue backdrop. Segmented peak rails, engraved knob ticks, and beveled switches add the hardware feel. Numeric readouts and text states remain the source of truth.
 
+The current 15-link editor has passed local layout and interaction checks. Its rebuilt VST3 has not yet passed the OBS or Resolve editor checks. Resolve did not list the rebuilt bundle in a December 16 scratch-project retry; the earlier 0.1.3 Resolve result applies to the previous dropdown editor. [Validation](VALIDATION.md#always-visible-signal-path-editor) records the retry and the next diagnostic.
+
 ## What the alpha does
 
 The signal runs through input trim, declick, deplosive, high-pass, dehum, denoise, room-tail reduction, expander, corrective EQ, de-esser, compressor, ten-band tonal EQ, output trim, sample-peak limiter, and loudness metering.

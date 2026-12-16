@@ -27,6 +27,7 @@
 - [x] Measure spectral-band content of the three provisional fixtures; flag the conversation preview's steep upper-band drops before listening.
 - [ ] Check the OBS filter selector's empty display after its long VST3 scan. The startup instance processed recalled audio, but manually selecting the plug-in again replaced it and reset trim.
 - [ ] Inspect the new signal-path editor in OBS and Resolve, including keyboard focus, host state recall, and resizing. The previous 0.1.3 host results use the earlier dropdown editor.
+- [ ] Resolve 21.2 did not list the rebuilt VST3 after a temporary build-folder scan and restart on December 16. Inspect its available-plugin status and repeat with a clean scan of an unchanged bundle. The original scan paths were restored.
 - [ ] Resume vMix scan, insert, recall, and render checks when the owner lifts the test pause. Use a blank scratch preset.
 
 ## 2. Bulk listening pass
