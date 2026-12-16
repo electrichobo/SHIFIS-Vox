@@ -18,7 +18,7 @@ Build and open SHIFIS-Vox inside a VST3 host. This Windows x64 alpha is a single
 
 CMake downloads a pinned JUCE archive during configuration. For disconnected builds, pass `-DFETCHCONTENT_SOURCE_DIR_JUCE=<path-to-extracted-JUCE>`. To build the DSP tests alone, configure with `-DSHIFIS_BUILD_PLUGIN=OFF`. Pass `--benchmark` to the test executable for a synthetic, host-free timing run.
 
-OBS Studio 33.1.0-beta1 passed scan, editor, stereo Media Source recording, and saved-state checks with 0.1.1. The 0.1.2 bundle also initialized and recorded stereo audio in the isolated portable profile. Resolve 21.2 discovered, inserted, opened, played, exported, and recalled the 0.1.3 insert in a scratch project. Choose the native VST3 audio filter in an OBS build that includes it. OBS 32.2.1 uses its VST 2.x filter. vMix still needs plugin-specific checks. See [validation](VALIDATION.md) for the tested setups and limits.
+OBS Studio 33.1.0-beta1 passed scan, editor, stereo Media Source recording, and saved-state checks with 0.1.1. The 0.1.3 bundle opened its editor and processed a mono speech file into a stereo OBS recording in an isolated portable profile; a -12 dB trim produced a roughly 12 dB recorded level change. Resolve 21.2 discovered, inserted, opened, played, exported, and recalled the 0.1.3 insert in a scratch project. Choose the native VST3 audio filter in an OBS build that includes it. OBS 32.2.1 uses its VST 2.x filter. vMix testing is paused at the owner's request. See [validation](VALIDATION.md) for the tested setups and limits.
 
 ## Set up a voice
 

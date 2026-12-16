@@ -15,7 +15,10 @@
 - [x] Add two provisional, licensed conversation excerpts with source and derived hashes; run register and level-match checks without preference scoring.
 - [x] Add a provisional computer-microphone neutral-speech sequence with six original hashes and a reproducible assembly script; run mechanical render checks.
 - [x] Add repeatable EBU Tech 3341 tone and gating checks for the loudness meter at 44.1, 48, and 96 kHz where applicable.
-- [ ] Verify sample-fed mono and editor interaction with the current candidate in OBS. Verify true mono and stereo source paths in Resolve, and scan, insert, recall, and render in a scratch vMix project. Live microphones follow the sample gate.
+- [x] Verify the 0.1.3 editor, input-trim control, and recorded processing of a mono speech file in an isolated OBS 33.1 portable profile. [Results](VALIDATION.md#obs-013-retry)
+- [ ] Verify a true mono plug-in bus in OBS or Resolve, plus a stereo source, automation, and a bypassed export comparison in Resolve.
+- [ ] Resolve the OBS 0.1.3 reopen ambiguity: startup log initialized the saved VST3, but the filter selector appeared empty after a long scan, and manual reselection reset trim. Record a dry/wet pair immediately after startup without touching the filter.
+- [ ] Resume vMix scan, insert, recall, and render checks when the owner lifts the test pause. Use a blank scratch preset.
 
 ## 2. Bulk listening pass
 
