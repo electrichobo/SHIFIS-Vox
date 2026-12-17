@@ -367,28 +367,29 @@ void benchmark(std::string_view label, const VoiceChain::Settings& settings)
               << "% of real time on this run)\n";
 }
 
-void benchmarkInstances()
+void benchmarkInstances(int sampleRate, int block)
 {
     constexpr int instances = 8;
-    constexpr int block = 128;
-    constexpr int blocks = 20 * rate / block;
+    const int blocks = 20 * sampleRate / block;
     std::array<VoiceChain, instances> chains;
-    std::array<std::array<float, block>, instances> left {}, right {};
-    std::array<float, block> sourceLeft {}, sourceRight {};
+    std::array<std::vector<float>, instances> left, right;
+    std::vector<float> sourceLeft(block), sourceRight(block);
     for (int frame = 0; frame < block; ++frame) {
-        sourceLeft[frame] = 0.35f * std::sin(2.0 * std::numbers::pi * 191.0 * frame / rate);
-        sourceRight[frame] = 0.10f * std::sin(2.0 * std::numbers::pi * 5923.0 * frame / rate);
+        sourceLeft[frame] = 0.35f * std::sin(2.0 * std::numbers::pi * 191.0 * frame / sampleRate);
+        sourceRight[frame] = 0.10f * std::sin(2.0 * std::numbers::pi * 5923.0 * frame / sampleRate);
     }
-    for (auto& chain : chains) {
-        chain.setSettings(engaged());
-        chain.prepare(rate);
+    for (int instance = 0; instance < instances; ++instance) {
+        chains[instance].setSettings(engaged());
+        chains[instance].prepare(sampleRate);
+        left[instance].resize(block);
+        right[instance].resize(block);
     }
     std::vector<double> times;
     times.reserve(blocks);
     for (int iteration = 0; iteration < blocks; ++iteration) {
         for (int instance = 0; instance < instances; ++instance) {
-            left[instance] = sourceLeft;
-            right[instance] = sourceRight;
+            std::copy(sourceLeft.begin(), sourceLeft.end(), left[instance].begin());
+            std::copy(sourceRight.begin(), sourceRight.end(), right[instance].begin());
         }
         const auto start = std::chrono::steady_clock::now();
         for (int instance = 0; instance < instances; ++instance) {
@@ -398,9 +399,11 @@ void benchmarkInstances()
         times.push_back(std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - start).count());
     }
     std::sort(times.begin(), times.end());
-    std::cout << instances << " fully enabled instances per " << block << "-frame block: median "
+    std::cout << instances << " fully enabled instances at " << sampleRate << " Hz, " << block
+              << " frames/block: median "
               << times[times.size() / 2] << " ms, p99 " << times[times.size() * 99 / 100]
-              << " ms, worst " << times.back() << " ms; host buffer " << 1000.0 * block / rate << " ms\n";
+              << " ms, worst " << times.back() << " ms; host buffer "
+              << 1000.0 * block / sampleRate << " ms\n";
 }
 
 }
@@ -434,7 +437,9 @@ int main(int argc, char* argv[])
             band = {true, 1000.0f, 1.0f, 1.0f};
         benchmark("Ten tonal bands", tonalOnly);
         benchmark("All stages and ten EQ bands", engaged());
-        benchmarkInstances();
+        for (const int sampleRate : {44100, 48000, 96000})
+            for (const int block : {64, 128, 1024})
+                benchmarkInstances(sampleRate, block);
     }
     return 0;
 }

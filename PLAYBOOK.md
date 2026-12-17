@@ -63,6 +63,7 @@ Work through these gates in order. Record the result in [Validation](VALIDATION.
 - Render every factory profile and a dry reference from the same input with fixed blocks. Check length, finite samples, channel linkage, peak ceiling, saved-state recall, and whether each enabled processor acts on its intended defect.
 - Measure low-band retention, consonant-band change, gap reduction, gain reduction, and artifacts on the impaired samples. Use these measurements to reject broken settings, not to assert that a voice sounds better.
 - After the feature set and objective checks pass, prepare a randomized, playback-loudness-matched pack. A human listener scores clarity, body, sibilance, pumping, word endings, and preference on the same passages. No profile is called ideal from meters alone. Repeat a failed profile on more than one speaker or recording before changing its default.
+- Use `python tests/prepare_listening_pack.py --output build-speech/listening-013-ready` to check fixture hashes, saved playback level, peak headroom, and copied files. Share only the `pack` folder or its ZIP; keep `answer-key.json` outside the listener's copy. Start with the ten established fixtures. Review the three provisional sources for content and device limits before using their ratings to change a preset.
 
 ### 3. Prove host and performance behavior
 

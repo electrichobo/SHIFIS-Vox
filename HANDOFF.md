@@ -62,3 +62,12 @@ The core's de-reverb reduces late tails between phrases. Its effectiveness in di
 The provisional fixture spectral probe found a steep drop above 8 kHz in Open Yap channel 0 and above 12 kHz in channel 1. Keep those preview excerpts for conversation-level checks, not fine high-frequency restoration judgments. The OSF computer-mic sequence has 16–20 kHz energy, but its speech versus noise content and device processing remain unknown. See [Validation](VALIDATION.md#provisional-conversation-samples).
 
 The DSP suite now includes generated EBU Tech 3341 cases 1–5: tone levels and gated level changes meet their ±0.1 LU targets, with case 1 checked at 44.1, 48, and 96 kHz. The Release DSP executable passed. This is a partial meter reference check, not EBU Mode certification; programme material, true peak, loudness range, and other meter requirements remain open. See [Validation](VALIDATION.md#013-sample-gate).
+
+## Next sample gate
+
+1. Open `build-speech/SHIFIS-Vox-listening-013-ready.zip` and score the 80 established takes. Keep `build-speech/listening-013-ready/answer-key.json` away from listeners. The ZIP also holds 24 provisional takes in a separate content-review folder; check those passages before using their scores to tune presets. No one has scored the pack yet.
+2. Test several instances in a host with the editor open and closed. Record dropouts and round-trip delay at small buffers, especially 96 kHz.
+
+`tests/prepare_listening_pack.py` rechecked thirteen fixture hashes and 104 saved WAVs for playback level, peak headroom, and copied hashes. The ZIP has score sheets and attribution, excludes the answer key, and has SHA-256 `7c41e041eb3a0531222dfdd78f10beec73e9a7884a2a5d9eaec4817d02a9c059`. The ZIP and third-party audio are ignored by Git. Four official Alba 48 kHz preview WAVs in ignored `build-speech/alba-review` are consonant candidates; `tests/alba-candidates.json` records their hashes and URLs. Their hemi-anechoic recording does not fill the untreated-room gap. [Validation](VALIDATION.md#blinded-listening-pack)
+
+The Release DSP probe now times eight fully enabled instances at three sample rates and three block sizes. Two runs kept every median and 99th-percentile callback below the corresponding block window. The first run had isolated 96 kHz, 64- and 128-frame worst callbacks above their windows; the second run did not repeat them. Both CTest suites passed after the probe change. The timing remains host-free evidence. [Validation](VALIDATION.md#013-sample-gate)

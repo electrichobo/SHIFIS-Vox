@@ -1,0 +1,30 @@
+{
+  "dataset": "Alba speech corpus",
+  "citation": "Valentini-Botinhao, Cassia; Yamagishi, Junichi. (2019). Alba speech corpus. University of Edinburgh. https://doi.org/10.7488/ds/2506",
+  "dataset_url": "https://datashare.ed.ac.uk/items/f2e64e60-d516-4057-86d4-625983136cbd",
+  "license": "CC BY 4.0; the dataset README notes the voice talent's moral rights",
+  "recording_condition": "hemi-anechoic chamber; not an untreated-room fixture",
+  "status": "candidate originals only; content and consonant timestamps need listening review",
+  "files": [
+    {
+      "name": "plain_1_025.wav",
+      "url": "https://datashare.ed.ac.uk/server/api/core/bitstreams/300b7c20-c9b3-4209-876a-43e6a223bcc9/content",
+      "sha256": "694b2633912f428db688c1015732323d46cea18290a4707e7035a946d3255c79"
+    },
+    {
+      "name": "fast_1_025.wav",
+      "url": "https://datashare.ed.ac.uk/server/api/core/bitstreams/b3d541c2-8556-42de-b3c0-63897427b5e4/content",
+      "sha256": "cdf723627255c06f521be282f4cc9f6e6145a71a6e55446bf069176d23ba953a"
+    },
+    {
+      "name": "clear_c_1_025.wav",
+      "url": "https://datashare.ed.ac.uk/server/api/core/bitstreams/286ea032-071f-4102-88c8-bb8b496f6bdb/content",
+      "sha256": "4306178f35e67472ecd6df91d452668d91fb918f68ca01802b55ff2da7580dfe"
+    },
+    {
+      "name": "clear_h_1_025.wav",
+      "url": "https://datashare.ed.ac.uk/server/api/core/bitstreams/c1aedda5-222a-49e0-9186-7528b6e8c4fa/content",
+      "sha256": "d9ef0085dcbf34c90108933896d4bcb1bbed752544f6417bdc3c6915062a0c96"
+    }
+  ]
+}

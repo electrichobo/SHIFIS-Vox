@@ -35,7 +35,7 @@ The current 15-link editor opened in Resolve 21.2 and portable OBS 33.1.0-beta1 
 
 The signal runs through input trim, declick, deplosive, high-pass, dehum, denoise, room-tail reduction, expander, corrective EQ, de-esser, compressor, ten-band tonal EQ, output trim, sample-peak limiter, and loudness metering.
 
-Sample validation now includes ten established speech fixtures, two provisional natural-conversation excerpts, and one provisional computer-microphone sequence. These additions are licensed and hash-verified, with level-matched renders ready for content review and later listening. [Validation status](VALIDATION.md#provisional-conversation-samples)
+Sample validation includes ten established speech fixtures, two provisional natural-conversation excerpts, and one provisional computer-microphone sequence. A blinded pack now holds 80 verified, level-matched takes from the established set and 24 provisional takes for content review; the answer key is kept outside the shareable ZIP. No listener has scored it yet. [Validation status](VALIDATION.md#blinded-listening-pack)
 
 The expander has attack and release controls, the dehum stage can notch one to three harmonics, and the limiter has a release control. The gain check only reads incoming peaks while it runs. It never stores audio or changes trim until you select **Apply trim**. Speaking pitch does not determine corrective EQ, de-essing, or compression, so the register starts leave those stages bypassed.
 

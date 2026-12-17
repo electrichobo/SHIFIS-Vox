@@ -41,10 +41,10 @@
 Start this section after the feature set and host checks above are complete. The 0.1.1 randomized playback pack is exploratory material and is held until then. Use the [release-candidate playbook](PLAYBOOK.md#route-to-a-release-candidate) for acceptance checks.
 
 1. Review the three provisional fixtures for spoken content and usable bandwidth. The spectral probe flagged steep upper-band drops in both conversation previews; listening review is still needed. Add untreated-room recordings and timestamped natural plosives and sibilance to the ten established fixtures. Check the computer-mic fixture for device processing before using it to judge restoration. Keep source and derived hashes in the fixture manifest.
-2. Render dry and all seven factory profiles in one batch, match playback loudness, and randomize identities.
+2. **Pack prepared:** dry and all seven factory profiles were rendered and playback-matched for ten established fixtures. `tests/prepare_listening_pack.py` rechecked and randomized those 80 takes; it separated 24 provisional takes for content review. The answer key stays outside the shareable pack. [Evidence](VALIDATION.md#blinded-listening-pack)
 3. Have human listeners score intelligibility, low-end weight, consonant damage, pumping, and preference on identical passages.
 4. Change presets only for repeatable listening findings, then rerender the full batch.
-5. Run multiple instances with the editor open and closed. Record callback times and round-trip monitoring latency at 44.1, 48, and 96 kHz.
+5. The host-free eight-instance timing probe now covers 44.1, 48, and 96 kHz at 64, 128, and 1,024 frames. Continue with multiple instances in a host, editor open and closed, dropout checks, and round-trip monitoring latency. Investigate small-buffer 96 kHz outliers in a controlled host run. [Results](VALIDATION.md#013-sample-gate)
 
 ## 3. Prepare a release
 
