@@ -55,5 +55,7 @@ Start this section after the feature set and host checks above are complete. The
 - Decide the distribution license and installer/signing path before publishing binaries.
 - [x] Package the host-tested 15-link editor in a separate internal ZIP and verify its packed binary hash. Keep public packaging open until licensing, notices, clean-install checks, and signing are settled. [Evidence](VALIDATION.md#always-visible-signal-path-editor)
 - [x] Audit the callback, preset loader, and direct DLL imports for release security; add malformed and truncated preset regression checks. [Evidence](VALIDATION.md#release-security-and-state-audit)
+- [x] Build a private, hash-checked Windows test EXE from the current 15-link VST3. Exercise extraction, isolated install, repeat install, and uninstall. [Instructions](installer/README.md)
 - Confirm the Windows Visual C++ runtime prerequisite on a clean machine or include the redistributable through the chosen installer.
+- Test the EXE on another clean Windows machine, including elevation, host discovery, processing, and Installed apps removal. The current check used an isolated local target.
 - Trace network behavior in an isolated host before making the final offline-package claim; the source and direct-import checks are static evidence.

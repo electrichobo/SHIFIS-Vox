@@ -35,6 +35,8 @@ In this workspace, private host checks can use the ignored current-editor intern
 
 The Windows VST3 currently links against the Microsoft Visual C++ runtime. A clean-install check must confirm that runtime before a public package is offered. The source and direct DLL imports have been reviewed for offline behavior; an isolated-host network trace is still part of the release gate. [Audit](VALIDATION.md#release-security-and-state-audit)
 
+For another Windows system you own, the [private test installer](installer/README.md) is at `build-installer/SHIFIS-Vox-0.1.3-INTERNAL-Test-Setup.exe` after running its build script. It installs the current 15-link VST3, checks its hash and runtime prerequisite, and adds an uninstall entry. Keep this unsigned package private while the JUCE distribution decision remains open.
+
 ## What the alpha does
 
 The signal runs through input trim, declick, deplosive, high-pass, dehum, denoise, room-tail reduction, expander, corrective EQ, de-esser, compressor, ten-band tonal EQ, output trim, sample-peak limiter, and loudness metering.

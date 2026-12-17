@@ -1,5 +1,11 @@
 # Speech tuning and OBS validation
 
+## Private test installer
+
+On December 17, `installer/Build-TestInstaller.ps1` built a native, unsigned Windows x64 test EXE from the current 15-link VST3. Its SHA-256 is `bedf94b75a5c09e9d09a830bf8c5c698299a03d37027252143c38de63a3d2468`; the embedded plugin binary is `983f50a06fcdc12ba65b7dd5d84e6678ae2e471f781fc0357c6dba01b71a1a28`, matching the host-tested bundle. The EXE extracted its three payload files, and the extracted ZIP hash matched its manifest. Launching the EXE with an isolated `--test-target` installed the plugin, a repeat launch found the same installed hash, and the uninstall script removed the test copy. A separate sentinel folder at the target path caused setup to fail without replacing its contents. No standard VST3 directory or host project was changed in this test.
+
+The normal machine-wide elevation path, Installed apps uninstall entry, clean-machine Visual C++ runtime prerequisite, and host scan on another system remain unverified. The installer does not fetch prerequisites or contact a service. It is a private test artifact, not a public release. [Instructions](installer/README.md)
+
 ## Release security and state audit
 
 On December 17, a read-only review of the audio callback and called DSP path found fixed-size state, atomics, and math, with no allocation, lock, file, UI, or network operation in that path. Source search found no telemetry or call-home code; CMake disables JUCE browser, curl, and webview support. The Release VST3 DLL's direct imports contain no network DLL. This is static and direct-import evidence, not a network trace or proof about every transitive dependency.
