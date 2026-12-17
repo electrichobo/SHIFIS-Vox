@@ -1,5 +1,13 @@
 # Speech tuning and OBS validation
 
+## Release security and state audit
+
+On December 17, a read-only review of the audio callback and called DSP path found fixed-size state, atomics, and math, with no allocation, lock, file, UI, or network operation in that path. Source search found no telemetry or call-home code; CMake disables JUCE browser, curl, and webview support. The Release VST3 DLL's direct imports contain no network DLL. This is static and direct-import evidence, not a network trace or proof about every transitive dependency.
+
+The preset parser bounds input to 4096 bytes and validates framing, version, scope, ordered records, finite values, and control ranges before applying any value. New regression checks reject every truncated chain length, wrong magic, version and scope, bad first and last record indices, a nonfinite last value, trailing data, and a malformed host state without changing the chain. The Windows x64 Release plugin test rebuilt and both CTest suites passed. These targeted malformed inputs are not a coverage-guided fuzz campaign.
+
+The DLL directly imports `MSVCP140.dll`, `VCRUNTIME140.dll`, and `VCRUNTIME140_1.dll` plus UCRT API sets. A clean install must confirm the matching Visual C++ runtime is installed or supplied. The private ZIP has not passed that gate.
+
 ## 0.1.3 sample gate
 
 The Release build and both CTest suites passed after adding three register starting profiles and fixing the limiter-enable ceiling leak. Tracktion pluginval 1.0.4 passed the VST3 at strictness 8. The limiter regression drives an above-ceiling sample while turning the limiter on; the enabled output now stays at or below its sample ceiling throughout the transition.

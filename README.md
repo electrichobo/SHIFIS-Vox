@@ -33,6 +33,8 @@ The current 15-link editor opened in Resolve 21.2 and portable OBS 33.1.0-beta1 
 
 In this workspace, private host checks can use the ignored current-editor internal ZIP under `build-release` or the raw VST3 bundle from the Release build. The older `SHIFIS-Vox-0.1.3-Windows-x64.zip` contains the previous dropdown editor. Neither archive is a public release package.
 
+The Windows VST3 currently links against the Microsoft Visual C++ runtime. A clean-install check must confirm that runtime before a public package is offered. The source and direct DLL imports have been reviewed for offline behavior; an isolated-host network trace is still part of the release gate. [Audit](VALIDATION.md#release-security-and-state-audit)
+
 ## What the alpha does
 
 The signal runs through input trim, declick, deplosive, high-pass, dehum, denoise, room-tail reduction, expander, corrective EQ, de-esser, compressor, ten-band tonal EQ, output trim, sample-peak limiter, and loudness metering.

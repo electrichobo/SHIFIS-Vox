@@ -1,6 +1,8 @@
 #include "Plugin.h"
 #include <array>
 #include <cmath>
+#include <cstdint>
+#include <cstring>
 #include <iostream>
 #include <stdexcept>
 
@@ -155,6 +157,53 @@ void stateChecks(shifis::Plugin& plugin)
     check(!plugin.restorePreset(invalid.getData(), invalid.getDataSize(), stage), "Reject out-of-range preset value");
     check(plugin.value("inputDb") == -5 && plugin.value("inputOn") == 1,
           "Rejected preset does not partially change input controls");
+
+    const auto stable = plugin.preset(-1);
+    auto unchanged = [&] {
+        const auto current = plugin.preset(-1);
+        return current.getSize() == stable.getSize()
+            && std::memcmp(current.getData(), stable.getData(), stable.getSize()) == 0;
+    };
+    auto reject = [&](juce::MemoryBlock damaged, const char* description) {
+        check(!plugin.restorePreset(damaged.getData(), damaged.getSize(), -1), description);
+        check(unchanged(), "Malformed preset changed chain state");
+    };
+    for (size_t length = 0; length < stable.getSize(); ++length) {
+        juce::MemoryBlock truncated(stable.getData(), length);
+        reject(std::move(truncated), "Reject every truncated chain length");
+    }
+    auto damaged = stable;
+    auto* raw = static_cast<uint8_t*>(damaged.getData());
+    raw[0] ^= 0xff;
+    reject(damaged, "Reject wrong preset magic");
+    damaged = stable;
+    static_cast<uint8_t*>(damaged.getData())[4] = 3;
+    reject(damaged, "Reject unsupported preset version");
+    damaged = stable;
+    static_cast<uint8_t*>(damaged.getData())[8] = 0;
+    reject(damaged, "Reject wrong preset scope");
+    damaged = stable;
+    static_cast<uint8_t*>(damaged.getData())[12] = 99;
+    reject(damaged, "Reject wrong first control index");
+    damaged = stable;
+    raw = static_cast<uint8_t*>(damaged.getData());
+    raw[stable.getSize() - 8] = 99;
+    reject(damaged, "Reject wrong last control index without partial restore");
+    damaged = stable;
+    raw = static_cast<uint8_t*>(damaged.getData());
+    raw[stable.getSize() - 4] = 0;
+    raw[stable.getSize() - 3] = 0;
+    raw[stable.getSize() - 2] = 0xc0;
+    raw[stable.getSize() - 1] = 0x7f;
+    reject(damaged, "Reject non-finite last control without partial restore");
+    damaged = stable;
+    damaged.append("extra", 5);
+    reject(damaged, "Reject trailing preset data");
+
+    auto hostState = plugin.preset(-2);
+    static_cast<uint8_t*>(hostState.getData())[hostState.getSize() - 8] = 99;
+    plugin.setStateInformation(hostState.getData(), static_cast<int>(hostState.getSize()));
+    check(unchanged(), "Malformed host state changed chain state");
 }
 
 void gainCheck(shifis::Plugin& plugin)

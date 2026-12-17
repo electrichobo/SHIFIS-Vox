@@ -54,3 +54,6 @@ Start this section after the feature set and host checks above are complete. The
 - After sample approval, test live microphones, monitoring delay, and A/V sync without changing factory presets from one room.
 - Decide the distribution license and installer/signing path before publishing binaries.
 - [x] Package the host-tested 15-link editor in a separate internal ZIP and verify its packed binary hash. Keep public packaging open until licensing, notices, clean-install checks, and signing are settled. [Evidence](VALIDATION.md#always-visible-signal-path-editor)
+- [x] Audit the callback, preset loader, and direct DLL imports for release security; add malformed and truncated preset regression checks. [Evidence](VALIDATION.md#release-security-and-state-audit)
+- Confirm the Windows Visual C++ runtime prerequisite on a clean machine or include the redistributable through the chosen installer.
+- Trace network behavior in an isolated host before making the final offline-package claim; the source and direct-import checks are static evidence.
