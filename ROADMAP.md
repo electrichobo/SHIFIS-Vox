@@ -25,9 +25,12 @@
 - [x] Confirm 0.1.3 audio-state recall by recording immediately after OBS restart without opening the filter; the saved -12 dB trim remained active.
 - [x] Compare enabled and bypassed 0.1.3 Resolve exports in a separate scratch copy; six speech windows differed by 12.04 to 12.30 dB with -12 dB input trim.
 - [x] Measure spectral-band content of the three provisional fixtures; flag the conversation preview's steep upper-band drops before listening.
-- [ ] Check the OBS filter selector's empty display after its long VST3 scan. The startup instance processed recalled audio, but manually selecting the plug-in again replaced it and reset trim.
-- [ ] Inspect the new signal-path editor in OBS and Resolve, including keyboard focus, host state recall, and resizing. The previous 0.1.3 host results use the earlier dropdown editor.
-- [ ] Resolve 21.2 did not list the rebuilt VST3 after a temporary build-folder scan and restart on December 16. Inspect its available-plugin status and repeat with a clean scan of an unchanged bundle. The original scan paths were restored.
+- [x] Open the rebuilt 15-link editor in Resolve 21.2 and portable OBS 33.1.0-beta1. Confirm saved -12 dB trim, Tonal EQ heading, visible links, and global bypass labels in the host.
+- [x] Record separate dry and processed tracks with the rebuilt VST3 in portable OBS; five speech windows differed by 12.06 to 12.48 dB with -12 dB trim.
+- [x] Check Resolve's available-plugin status after an empty Effects search. It reported SHIFIS Vox loaded successfully, and the saved insert opened. The temporary system VST3 copy was removed after host tests.
+- [ ] Reproduce the earlier empty OBS filter selector after a long scan. It displayed SHIFIS-Vox in the December 16 current-editor run, so the earlier case is not yet explained.
+- [ ] Finish keyboard focus, screen-reader, resizing, native preset-dialog, and host project-recall checks for the new editor. The saved -12 dB trim was visible on opening in both hosts, but the full workflow remains open.
+- [ ] Investigate why Resolve's Fairlight Effects search remained empty while its available-plugin list reported a successful load and the saved insert opened.
 - [ ] Resume vMix scan, insert, recall, and render checks when the owner lifts the test pause. Use a blank scratch preset.
 
 ## 2. Bulk listening pass

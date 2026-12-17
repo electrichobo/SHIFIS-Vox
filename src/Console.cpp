@@ -477,10 +477,12 @@ public:
             g.drawLine(static_cast<float>(point.x - 2), static_cast<float>(point.y + 1),
                        static_cast<float>(point.x + 2), static_cast<float>(point.y - 1), 1.0f);
         }
-        if (selected >= 0 && selected != static_cast<int>(Stage::tonal)) {
+        if (selected >= 0) {
+            const bool tonal = selected == static_cast<int>(Stage::tonal);
             g.setColour(ink);
-            g.setFont(juce::Font(juce::FontOptions(24.0f).withStyle("Bold")));
-            g.drawText(stages[static_cast<size_t>(selected)].name, 280, 194, getWidth() - 314, 42,
+            g.setFont(juce::Font(juce::FontOptions(tonal ? 22.0f : 24.0f).withStyle("Bold")));
+            g.drawText(stages[static_cast<size_t>(selected)].name, 280, tonal ? 190 : 194,
+                       getWidth() - 314, tonal ? 30 : 42,
                        juce::Justification::centredLeft);
         }
         if (selected == static_cast<int>(Stage::meter)) {
@@ -543,7 +545,7 @@ public:
         applyGain.setBounds(425, 548, 135, 38);
         gainReading.setBounds(575, 548, width - 610, 38);
         const bool tonal = stage.getSelectedItemIndex() == static_cast<int>(Stage::tonal);
-        help.setBounds(280, tonal ? 189 : 239, width - 314, 50);
+        help.setBounds(280, tonal ? 220 : 239, width - 314, tonal ? 24 : 50);
 
         int y = 318;
         auto controlsWidth = width - 314;

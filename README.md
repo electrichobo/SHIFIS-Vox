@@ -29,7 +29,7 @@ OBS Studio 33.1.0-beta1 passed scan, editor, stereo Media Source recording, and 
 
 The editor sets its green-black controls and recessed settings plate against a dark slate-blue backdrop. Segmented peak rails, engraved knob ticks, and beveled switches add the hardware feel. Numeric readouts and text states remain the source of truth.
 
-The current 15-link editor has passed local layout and interaction checks. Its rebuilt VST3 has not yet passed the OBS or Resolve editor checks. Resolve did not list the rebuilt bundle in a December 16 scratch-project retry; the earlier 0.1.3 Resolve result applies to the previous dropdown editor. [Validation](VALIDATION.md#always-visible-signal-path-editor) records the retry and the next diagnostic.
+The current 15-link editor opened in Resolve 21.2 and portable OBS 33.1.0-beta1 with the saved -12 dB input trim. A host check caught and fixed a stale Tonal EQ heading. OBS recorded separate dry and processed speech tracks with the rebuilt VST3. Host resizing, keyboard navigation, and native preset dialogs still need checks. [Validation](VALIDATION.md#always-visible-signal-path-editor) records the results and limits.
 
 ## What the alpha does
 

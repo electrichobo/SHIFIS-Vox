@@ -31,6 +31,7 @@ Each role assigns responsibility for a review or a change. Spawn scoped agents w
 - Keep the five-second gain check read-only until the operator selects **Apply trim**. An invalid reading must never adjust gain.
 - Keep signal paths serial and preserve downstream settings through bypass. Test toggles on a sustained source and on speech.
 - Keep releases offline. Review dependency changes for network behavior and licensing. Keep user presets and test audio out of Git.
+- If a host's Effects search is empty, check its plugin-status list and a saved insert before calling the VST3 undiscovered. Record which path and binary hash the host loaded.
 
 ## Console direction
 
