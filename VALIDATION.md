@@ -18,13 +18,19 @@ On December 16, Resolve 21.2 initially showed no Fairlight Effects result for `S
 
 Portable OBS 33.1.0-beta1 then loaded the same rebuilt binary from the temporary standard VST3 copy. Its `2026-12-16 12-21-03.txt` startup log reports a successfully initialized SHIFIS-Vox filter and a GUI. The `SHIFIS Vox 013 mono` scratch scene and profile were the only ones opened. The filter selector displayed SHIFIS-Vox in this run; the earlier empty-selector case is not explained. The 902 × 731 editor displayed all 15 links, moving input and output peak rails, the corrected Tonal EQ heading, and the saved -12.0 dB input trim. OBS saved `build-obs/recordings/2026-12-16 21-49-25.mkv` with separate 48 kHz stereo AAC tracks titled Dry reference and SHIFIS-Vox. Both decoded to 25.280 seconds. Five aligned two-second speech windows beginning at 2, 6, 10, 14, and 18 seconds showed processed RMS 12.08, 12.07, 12.24, 12.06, and 12.48 dB below dry. Their coarse source alignment offset was +77.5 ms, which does not measure plugin latency. OBS was closed and the temporary system VST3 copy removed. The user-installed OBS setup and existing projects were untouched.
 
+### vMix 29 scratch test
+
+On December 16, vMix Max 29.0.0.49 x64 launched into a blank session. After the exact rebuilt VST3 was copied to `C:\Program Files\Common Files\VST3\SHIFIS-Vox.vst3`, vMix listed `SHIFIS-Vox` in its Driver chooser. The copied plug-in binary SHA-256 matched the Release build: `983f50a06fcdc12ba65b7dd5d84e6678ae2e471f781fc0357c6dba01b71a1a28`. It was inserted and enabled on the Master output bus. Its native editor opened with all 15 links, the dark control-room finish, and the corrected Tonal EQ heading, graph, and help. The Input trim control accepted -12.0 dB.
+
+The session was saved as ignored `build-vmix/SHIFIS-Vox-vMix-2026-12-16.vmix`, without opening or changing an existing user preset. The saved XML contains one enabled SHIFIS-Vox plug-in in Master's audio rack. Decoding that plug-in's state found index 2 (`inputDb`) at -12.0 dB. This confirms serialization into the vMix file, not host recall. After restarting vMix, opening the scratch preset warned that it would stop an active External Output. The operator selected No. Editor reopening, sample-audio processing, bypass comparison, and rendered output remain unverified in vMix. The resumed test would be wrong to call a host pass from discovery and saved XML alone; compare a recorded sample with plug-in enabled and bypassed after the output interruption is approved. The test vMix process remains open and the temporary standard-path copy remains in place while that decision is pending. [vMix 29 audio plug-in guide](https://www.vmix.com/help29/AudioPlugins.html)
+
 ### Resolve 21.2 Studio scratch test
 
 The test used a new local project, `SHIFIS-Vox Host QA 2026-12-15`, and a new timeline with `clean-bdl.wav`. Existing user projects were not opened. A temporary VST scan path to the 0.1.3 build made SHIFIS-Vox appear in Fairlight's VST Effects browser. The effect inserted in Audio 1 / Slot 1, and its native editor opened with the profile, stage, bypass, trim, and meter controls.
 
 Transport advanced through the sample. An audio-only export completed to `build-resolve/shifis_resolve_013_clean_bdl.wav`: stereo 24-bit PCM at 48 kHz, 430,000 frames, peak -4.89 dBFS, and RMS -23.10 dBFS. The scratch project saved and reopened with the insert visible. These observations show discovery, editor, transport, export, and insert recall. That first export was non-silent but had no bypassed comparison at the time. The source was placed on a 2.0 track; later checks below tested a true mono track and a stereo source.
 
-Resolve's original three VST scan paths were restored in their original order, the temporary path was removed, and Resolve closed. vMix insertion remains open and is paused at the owner's request.
+Resolve's original three VST scan paths were restored in their original order, the temporary path was removed, and Resolve closed. The resumed vMix insertion result is recorded above.
 
 A later dry/wet comparison exported a backup of the scratch project to ignored `build-resolve/shifis_host_qa_before_comparison.drp`, then imported it as `SHIFIS-Vox Resolve Compare 2026-12-15`. Automatic approval review initially deferred that import because of an account usage limit. The same import succeeded after the stated reset; the original scratch project was not edited.
 
@@ -36,7 +42,7 @@ The comparison project also has a `SHIFIS-Vox stereo source fixture` timeline. I
 
 A Fairlight parameter-automation trial armed Plugins, the SHIFIS-Vox insert, and the automation transport, then moved Input trim during playback. The gesture reached the plug-in but landed at its +24 dB limit. The trial did not establish a time-varying curve: the editor still showed +24 dB after seeking earlier, and no rendered or visible automation lane was confirmed. The edited scratch project was closed without saving, reopened, and the editor again showed the saved -12 dB trim with no Edited marker. Resolve automation remains an open host gate; this trial is not evidence of a plug-in automation defect.
 
-The installed vMix 29 test launch did not expose a window, and no vMix preset was opened or changed. Its [vendor guide](https://www.vmix.com/help29/AudioPlugins.html) documents automatic discovery of installed 64-bit VST3 plug-ins. A vMix result requires a blank scratch preset; host support alone is not a plug-in verification. Further vMix tests are paused at the owner's request.
+The first vMix 29 test launch did not expose a window, and no preset was opened or changed then. The December 16 scratch test above supersedes that launch result for discovery and editor access.
 
 ### OBS 0.1.3 retry
 

@@ -31,7 +31,8 @@
 - [ ] Reproduce the earlier empty OBS filter selector after a long scan. It displayed SHIFIS-Vox in the December 16 current-editor run, so the earlier case is not yet explained.
 - [ ] Finish keyboard focus, screen-reader, resizing, native preset-dialog, and host project-recall checks for the new editor. The saved -12 dB trim was visible on opening in both hosts, but the full workflow remains open.
 - [ ] Investigate why Resolve's Fairlight Effects search remained empty while its available-plugin list reported a successful load and the saved insert opened.
-- [ ] Resume vMix scan, insert, recall, and render checks when the owner lifts the test pause. Use a blank scratch preset.
+- [x] Resume vMix 29.0.0.49 on a blank session. Discover and insert the rebuilt VST3 on Master, open the 15-link editor, and save an isolated preset with -12.0 dB input trim.
+- [ ] Reopen the vMix scratch preset and verify parameter recall, sample processing, bypass, and recording. vMix warned that replacing the current preset would stop an active External Output; wait for the owner's decision before that interruption.
 
 ## 2. Bulk listening pass
 
