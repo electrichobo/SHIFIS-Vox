@@ -31,6 +31,8 @@ The editor sets its green-black controls and recessed settings plate against a d
 
 The current 15-link editor opened in Resolve 21.2 and portable OBS 33.1.0-beta1 with the saved -12 dB input trim. A host check caught and fixed a stale Tonal EQ heading. OBS recorded separate dry and processed speech tracks with the rebuilt VST3. Native stage and chain dialogs passed in vMix; keyboard navigation and resizing remain to be checked in hosts. [Validation](VALIDATION.md#always-visible-signal-path-editor) records the results and limits.
 
+In this workspace, private host checks can use the ignored current-editor internal ZIP under `build-release` or the raw VST3 bundle from the Release build. The older `SHIFIS-Vox-0.1.3-Windows-x64.zip` contains the previous dropdown editor. Neither archive is a public release package.
+
 ## What the alpha does
 
 The signal runs through input trim, declick, deplosive, high-pass, dehum, denoise, room-tail reduction, expander, corrective EQ, de-esser, compressor, ten-band tonal EQ, output trim, sample-peak limiter, and loudness metering.

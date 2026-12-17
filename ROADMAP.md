@@ -53,3 +53,4 @@ Start this section after the feature set and host checks above are complete. The
 - Check keyboard and screen-reader workflows in each host, and verify high-DPI layouts and preset errors.
 - After sample approval, test live microphones, monitoring delay, and A/V sync without changing factory presets from one room.
 - Decide the distribution license and installer/signing path before publishing binaries.
+- [x] Package the host-tested 15-link editor in a separate internal ZIP and verify its packed binary hash. Keep public packaging open until licensing, notices, clean-install checks, and signing are settled. [Evidence](VALIDATION.md#always-visible-signal-path-editor)

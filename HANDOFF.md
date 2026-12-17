@@ -40,7 +40,7 @@
 
 ## Open verification
 
-The current source has an always-visible, numbered 15-link path. A Resolve host check found that Tonal EQ kept the previous stage heading. `src/Console.cpp` now draws the Tonal EQ heading and places its one-line help above the graph. The Release build, both CTest suites, and pluginval 1.0.4 at strictness 8 passed. The rebuilt VST3 binary SHA-256 is `983f50a06fcdc12ba65b7dd5d84e6678ae2e471f781fc0357c6dba01b71a1a28`. The 0.1.3 archive still contains the earlier dropdown editor.
+The current source has an always-visible, numbered 15-link path. A Resolve host check found that Tonal EQ kept the previous stage heading. `src/Console.cpp` now draws the Tonal EQ heading and places its one-line help above the graph. The Release build, both CTest suites, and pluginval 1.0.4 at strictness 8 passed. The rebuilt VST3 binary SHA-256 is `983f50a06fcdc12ba65b7dd5d84e6678ae2e471f781fc0357c6dba01b71a1a28`. The old `SHIFIS-Vox-0.1.3-Windows-x64.zip` still has the dropdown editor. For private testing, use ignored `build-release/SHIFIS-Vox-0.1.3-current-editor-INTERNAL-Windows-x64.zip`; its packed binary hash matches the host-tested build. Public package review remains open.
 
 Resolve 21.2's available-plugin list reported SHIFIS Vox loaded successfully even though the Fairlight Effects search for `SHIFIS` was empty. From the existing scratch comparison project, Audio 1 / Slot 1 opened the rebuilt editor with the saved -12.0 dB trim. The corrected Tonal EQ heading and global Paused versus local Bypassed labels were visible. An attempted resize did not change the editor dimensions, so host resizing remains open. Resolve was closed without saving the scratch edit; its original three scan paths remained in place.
 
