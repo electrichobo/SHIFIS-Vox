@@ -33,7 +33,8 @@
 - [ ] Investigate why Resolve's Fairlight Effects search remained empty while its available-plugin list reported a successful load and the saved insert opened.
 - [x] Resume vMix 29.0.0.49 on a blank session. Discover and insert the rebuilt VST3 on Master, open the 15-link editor, and save an isolated preset with -12.0 dB input trim.
 - [x] Reopen the vMix scratch preset after owner-approved External Output stop. Verify the saved -12.0 dB trim in the editor and record enabled and bypassed Master WAVs from the same mono speech file. The processed capture was 12.09 dB lower in RMS. Restore recording settings and remove the temporary system VST3 copy.
-- [ ] Finish vMix automation, stage and chain preset dialogs, and a distinct stereo-source check before the release candidate.
+- [x] In vMix 29, record distinct left and right speech through Master and input inserts, compare host bypass, check native stage and chain preset scope, live editor changes, on/off shortcuts, and extended scratch preset recall. Restore recording options and remove the temporary VST3 copy. [Results](VALIDATION.md#vmix-29-extended-stereo-and-preset-checks)
+- [ ] Establish timed parameter automation in vMix if a supported host control path is available. vMix 29 documents plug-in on/off/show shortcuts but no per-parameter lane or value-setting command; live editor control passed.
 
 ## 2. Bulk listening pass
 
