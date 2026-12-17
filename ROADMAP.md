@@ -32,7 +32,8 @@
 - [ ] Finish keyboard focus, screen-reader, resizing, native preset-dialog, and host project-recall checks for the new editor. The saved -12 dB trim was visible on opening in both hosts, but the full workflow remains open.
 - [ ] Investigate why Resolve's Fairlight Effects search remained empty while its available-plugin list reported a successful load and the saved insert opened.
 - [x] Resume vMix 29.0.0.49 on a blank session. Discover and insert the rebuilt VST3 on Master, open the 15-link editor, and save an isolated preset with -12.0 dB input trim.
-- [ ] Reopen the vMix scratch preset and verify parameter recall, sample processing, bypass, and recording. vMix warned that replacing the current preset would stop an active External Output; wait for the owner's decision before that interruption.
+- [x] Reopen the vMix scratch preset after owner-approved External Output stop. Verify the saved -12.0 dB trim in the editor and record enabled and bypassed Master WAVs from the same mono speech file. The processed capture was 12.09 dB lower in RMS. Restore recording settings and remove the temporary system VST3 copy.
+- [ ] Finish vMix automation, stage and chain preset dialogs, and a distinct stereo-source check before the release candidate.
 
 ## 2. Bulk listening pass
 
